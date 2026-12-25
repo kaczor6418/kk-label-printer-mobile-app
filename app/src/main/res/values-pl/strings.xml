@@ -1,3 +1,83 @@
 <resources>
     <string name="app_name">KK Label Printer</string>
+
+    <!-- Nawigacja i wspólne akcje -->
+    <string name="cd_back">Wstecz</string>
+    <string name="cd_settings">Ustawienia</string>
+    <string name="cd_close_settings">Zamknij ustawienia</string>
+    <string name="action_cancel">Anuluj</string>
+    <string name="action_delete">Usuń</string>
+    <string name="action_edit">Edytuj</string>
+    <string name="action_print">Drukuj</string>
+    <string name="action_save">Zapisz</string>
+    <string name="action_start">START</string>
+
+    <!-- Ekran startowy -->
+    <string name="start_enable_bluetooth">Włącz Bluetooth</string>
+    <string name="start_pair_printer">Sparuj z drukarką</string>
+    <string name="start_connect_usb">Połącz kablem USB</string>
+    <string name="start_searching_printer">Szukanie drukarki…</string>
+    <string name="start_connected_printer">Połączono: %1$s</string>
+    <string name="start_detected_label">Wykryta etykieta: %1$s</string>
+    <string name="start_select_label_size">Rozmiar etykiety</string>
+    <string name="start_select_label_placeholder">Wybierz rozmiar etykiety</string>
+    <string name="title_gallery">Galeria</string>
+
+    <!-- Ekran edycji -->
+    <string name="editor_text_hint">Wpisz tekst etykiety</string>
+    <string name="action_icons">Ikony</string>
+    <string name="action_add_date">Dodaj datę</string>
+    <string name="action_remove_date">Usuń datę</string>
+    <string name="action_add_image">Dodaj obraz</string>
+    <string name="action_text_style">Tekst</string>
+    <string name="editor_image_controls">Sterowanie obrazem</string>
+    <string name="editor_center_vertical">Wyśrodkuj pionowo</string>
+    <string name="editor_center_horizontal">Wyśrodkuj poziomo</string>
+    <string name="editor_fit_to_label">Dopasuj do etykiety</string>
+    <string name="editor_remove_image">Usuń obraz</string>
+    <string name="editor_zoom">Powiększenie</string>
+    <string name="editor_move_up">Przesuń w górę</string>
+    <string name="editor_move_down">Przesuń w dół</string>
+    <string name="editor_move_left">Przesuń w lewo</string>
+    <string name="editor_move_right">Przesuń w prawo</string>
+    <string name="editor_font_family">Czcionka</string>
+    <string name="editor_font_size_pt">Rozmiar czcionki (pt)</string>
+    <string name="editor_style_bold">Pogrubienie</string>
+    <string name="editor_style_italic">Kursywa</string>
+    <string name="editor_style_underline">Podkreślenie</string>
+    <string name="editor_no_icon">Brak ikony</string>
+
+    <!-- Ekran druku -->
+    <string name="title_print">Drukuj</string>
+    <string name="print_copies_label">Liczba kopii</string>
+    <string name="print_decrease_copies">Zmniejsz liczbę kopii</string>
+    <string name="print_increase_copies">Zwiększ liczbę kopii</string>
+    <string name="print_negative">Negatyw</string>
+    <string name="action_print_submit">Wydrukuj</string>
+    <string name="print_in_progress">Drukowanie %1$d / %2$d…</string>
+    <string name="print_success">Wydruk zakończony</string>
+    <string name="print_template_saved">Zapisano w Galerii</string>
+
+    <!-- Ekran galerii -->
+    <string name="gallery_empty">Brak zapisanych szablonów</string>
+    <string name="gallery_mismatch_badge">Wymaga %1$s</string>
+    <string name="gallery_delete_title">Usuń szablon</string>
+    <string name="gallery_delete_message">Czy na pewno chcesz usunąć ten szablon? Tej operacji nie można cofnąć.</string>
+
+    <!-- Ekran ustawień -->
+    <string name="title_settings">Ustawienia</string>
+    <string name="settings_language">Język aplikacji</string>
+    <string name="language_polish">Polski</string>
+    <string name="language_english">English</string>
+    <string name="settings_default_font_size">Domyślna wielkość czcionki</string>
+    <string name="settings_default_font">Domyślna czcionka</string>
+    <string name="settings_advanced_mode">Widok zaawansowany</string>
+    <string name="settings_image_nudge_step">Skok przesunięcia obrazu (px)</string>
+    <string name="settings_date_order">Kolejność daty</string>
+    <string name="settings_date_separator">Separator daty</string>
+    <string name="settings_print_density">Intensywność wydruku</string>
+    <string name="date_order_dd_mm_yyyy">DD-MM-RRRR</string>
+    <string name="date_order_yyyy_mm_dd">RRRR-MM-DD</string>
+    <string name="date_order_mm_dd_yyyy">MM-DD-RRRR</string>
+    <string name="date_separator_space">Spacja</string>
 </resources>
