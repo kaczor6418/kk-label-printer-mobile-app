@@ -5,9 +5,9 @@
 ## Bieżący Stan Projektu
 
 - **Branch:** `master`
-- **Current Checkpoint:** `CP-04`
-- **Status:** `PENDING` (gotowy do rozpoczęcia implementacji `CP-04`)
-- **Last Completed Checkpoint:** `CP-03` (kodowanie wierszy `0x84`/`0x83`/`0x85`, `PrintBitmap1Bit`, `PrinterTransport` + `FakePrinterTransport`, `B1PrintTask` 203 DPI / 384 px oraz `B1ProPrintTask` 300 DPI / 567 px z `computeDispatcher`, obsługą kopii, gęstości i anulowania `0xDA`)
+- **Current Checkpoint:** `CP-05`
+- **Status:** `PENDING` (gotowy do rozpoczęcia implementacji `CP-05`)
+- **Last Completed Checkpoint:** `CP-04` (katalog 11 rozmiarów `LabelSpecCatalog`, modele `AppSettings`/`LabelDraft`/`ImageAttachment`, `DateFormatter`, `LabelLayoutEngine` z centrowaniem `[Tekst + Ikona]`, auto-shrink do `8 pt`, `applyTextDrag`, `recenterAfterTextEdit`, `DateLayout` prostokątny/łukowy oraz `ImageTransformEngine`)
 
 ## Active Session Handoff (Notatki dla kolejnej sesji agenta)
 
@@ -15,10 +15,11 @@
   - `CP-01`: Szkielet wielomodułowy Gradle (`8.11.1`) z `:niimbot-protocol`, `:label-engine`, `:app`, `ktlint`, `detekt`, `Android Lint` i smoke testami.
   - `CP-02`: W `:niimbot-protocol` dodano stałe protokołu (`ProtocolConstants`, `RequestCode`, `ResponseCode`, `PrinterInfoType`, `LabelPaperType`), ramkowanie i sumę XOR (`NiimbotPacket`), strumieniowy dekoder (`PacketStreamParser`), profile modeli `NIIMBOT_B1`/`NIIMBOT_B1_PRO` + `PrinterModelDetector` (4096/4097), katalog 11 rozmiarów `LabelSpec` + `LabelShape`, buildery `ProtocolCommands` (`Connect 0xC1` z prefiksem `0x03`, `Heartbeat 0xDC`, `GetPrinterInfo 0x40`, `RfidInfo 0x1A`), parsery `ProtocolResponses` (`0xC2`, `0xDD` 10/13/19/20 B, `0x48..0x4B`, `0x1B`) oraz `RfidLabelCatalog` (`RfidDetectionResult`), z pokryciem w 4 klasach testów i zielonym `./scripts/verify-checkpoint.sh`.
   - `CP-03`: W `:niimbot-protocol` dodano `PrinterTransport`/`TransportState`, `PrintBitmap1Bit` (MSB-first), `ByteEncoding`, `BitmapRowEncoder` (`0x84`/`0x83`/`0x85`, `repeatCount` `1..255`, popcount `[countL, countM, countR]`, niemutujące maskowanie i walidacja przepełnienia stref `<= 93 B`), `PrintProtocolCommands`/`PrintControlCommands`/`PrintProtocolResponses`, `PrintTaskModels`, `PacketSession` (z `CoroutineStart.UNDISPATCHED` i `finally { channel.close() }`), oraz `B1PrintTask` (203 DPI, 384 px) i `B1ProPrintTask` (300 DPI, 567 px / `cols = 568`, fallback `9 B -> 7 B` `PrintStart` oznaczony `// WORKAROUND`), z kompresją na `computeDispatcher = Dispatchers.Default`, `withTimeoutOrNull(pageTimeoutMs)` per strona, `PrintClear 0xDA` przy anulowaniu i timeoutem cleanupu, `withResponse = true` dla `PrintStatus 0xDB` oraz `FakePrinterTransport` i 3 klasami testów TDD (zielone `./scripts/verify-checkpoint.sh`).
-- **Następny dokładny krok (`CP-04`):**
-  1. Wczytaj skille `tdd-checkpoint-workflow`, `label-canvas-renderer` oraz `clean-code-and-review`, a w `APPLICATION_DESCRIPTION.md` sekcje dotyczące 11 rozmiarów `LabelSpec`, układu etykiety, grupowego centrowania `[Tekst + Ikona]`, auto-shrink, formatowania daty i `imageNudgeStepPx`.
-  2. Rozpocznij od testów **RED** w `:label-engine/src/test/` dla geometrii etykiety, grupowego centrowania `[Tekst + Ikona]`, auto-shrink w trybie prostym, formatowania daty (`DateOrder` + `DateSeparator`) i przesunięć obrazu o `imageNudgeStepPx`.
-  3. Zaimplementuj minimalny kod (**GREEN**), zrefaktoryzuj i zweryfikuj przez `./scripts/verify-checkpoint.sh --fast :label-engine` oraz pełne `./scripts/verify-checkpoint.sh`.
+  - `CP-04`: W `:label-engine` dodano zależność `api(project(":niimbot-protocol"))` (bez duplikacji `LabelSpec`/`LabelShape`/`PrinterModel`), modele domenowe (`AppSettings`, `AppLanguage`, `FontFamilyId`, `DateOrder`, `DateSeparator`, `OffsetPx`, `ImageAttachment`, `LabelDraft.fromSettings`) z walidacją zakresów, fasadę `LabelSpecCatalog` (11 rozmiarów + `cornerRadiusMm`), `DateFormatter` (locale-independent `padStart`, wszystkie 12 kombinacji `DateOrder` x `DateSeparator`), `LabelGeometryModels` (`TextMeasureRequest`, `TextBlockMeasurer`, `LabelCanvasMetrics`, `PrintheadPlacement`, `DateLayout`), `LabelLayoutEngine` (DPI 203/300 -> px, dopasowanie do głowic 384/567 px, grupowe centrowanie `[Tekst + Ikona]`, auto-shrink w trybie prostym do `8 pt`, `applyTextDrag`, `recenterAfterTextEdit`, `CornerDateLayout` i `ArcDateLayout` `180 -> -180` deg z `abs(descent)`) oraz `ImageTransformEngine` (4 kierunki `imageNudgeStepPx`, `centerVertically`, `centerHorizontally`, `fitToLabel`, `computeFitSizePx`, `withScale`), z 38/38 zielonymi testami `:label-engine` i pełnym `./scripts/verify-checkpoint.sh`.
+- **Następny dokładny krok (`CP-05`):**
+  1. Wczytaj skille `tdd-checkpoint-workflow`, `label-canvas-renderer` oraz `clean-code-and-review`.
+  2. Rozpocznij od testów **RED** w `:label-engine/src/test/` (konwersja grayscale + 1-bit dithering Floyd-Steinberg, maska kształtu i inwersja `Negatyw` na tablicach prymitywnych `IntArray`/`ByteArray`) oraz testów Robolectric w `:app/src/test/` (renderowanie tekstu, ikon wektorowych, wygiętej daty po dolnym łuku okręgu `ROUND` z pikselami w dolnej półkuli `y > H * 0.65` i inwersją `Negatyw`).
+  3. Zaimplementuj minimalny kod (**GREEN**), zrefaktoryzuj i zweryfikuj przez `./scripts/verify-checkpoint.sh`.
 
 ---
 
@@ -30,7 +31,7 @@
   - *Wymagane skille:* `tdd-checkpoint-workflow`, `niimbot-protocol-port`
 - [x] **CP-03** — Port `niimbluelib` cz. 2 (`:niimbot-protocol`): kodowanie wierszy `0x84` / `0x83` / `0x85`, `B1PrintTask` (203 DPI, 384 px) oraz `B1ProPrintTask` (300 DPI, 567 px), obsługa kopii, gęstości i anulowania + `FakePrinterTransport`.
   - *Wymagane skille:* `tdd-checkpoint-workflow`, `niimbot-protocol-port`
-- [ ] **CP-04** — Silnik układu etykiety (`:label-engine`): katalog 11 rozmiarów `LabelSpec`, wyliczanie geometrii i grupowego centrowania `[Tekst + Ikona]`, auto-shrink w trybie prostym, formatowanie daty (`DateOrder` + `DateSeparator`), przesunięcia obrazu o `imageNudgeStepPx`.
+- [x] **CP-04** — Silnik układu etykiety (`:label-engine`): katalog 11 rozmiarów `LabelSpec`, wyliczanie geometrii i grupowego centrowania `[Tekst + Ikona]`, auto-shrink w trybie prostym, formatowanie daty (`DateOrder` + `DateSeparator`), przesunięcia obrazu o `imageNudgeStepPx`.
   - *Wymagane skille:* `tdd-checkpoint-workflow`, `label-canvas-renderer`
 - [ ] **CP-05** — Renderowanie bitmap 1-bit (`:label-engine` + `:app`): konwersja obrazu do grayscale + dithering Floyd-Steinberg, renderowanie tekstu, ikon wektorowych, wygiętej daty po dolnym łuku okręgu (`ROUND`) oraz inwersja `Negatyw` z maską kształtu etykiety.
   - *Wymagane skille:* `tdd-checkpoint-workflow`, `label-canvas-renderer`

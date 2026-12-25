@@ -1,6 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
+    `java-library`
     alias(libs.plugins.kotlin.jvm)
 }
 
@@ -16,6 +17,7 @@ kotlin {
 }
 
 dependencies {
+    api(project(":niimbot-protocol"))
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit4)
