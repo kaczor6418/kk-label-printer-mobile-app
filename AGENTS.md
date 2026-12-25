@@ -18,7 +18,8 @@ description: Nadrzędne reguły pracy agentów AI w projekcie KK Label Printer (
 2. **Ścisłe TDD (Test-Driven Development):**
    - **Krok 1 (RED):** Napisz test jednostkowy lub test Compose UI definiujący wymagane zachowanie. Uruchom test i potwierdź, że **nie przechodzi**.
    - **Krok 2 (GREEN):** Napisz minimalny kod produkcyjny sprawiający, że test przechodzi.
-   - **Krok 3 (REFACTOR):** Uporządkuj kod, zachowując zielone testy i czystą analizę statyczną (`ktlint`, `detekt`).
+   - **Krok 3 (REFACTOR + Clean Code):** Uporządkuj kod zgodnie ze skillem `clean-code-and-review` (zakaz `!!` w `src/main/`, brak alokacji w pętlach/Canvas, downsampling bitmap, `Dispatchers.IO`/`Default`, małe czytelne funkcje z jednostkami w nazwach), zachowując zielone testy i czystą analizę statyczną (`ktlint`, `detekt`).
+   - **Krok 4 (CODE REVIEW):** Każdy checkpoint przed commitem na `master` przechodzi niezależne Code Review (`git diff HEAD`) pod kątem czytelności, optymalizacji i zgodności ze specyfikacją.
 3. **Commit co Checkpoint i Odzyskiwanie po Wyczerpaniu Tokenów:**
    - Po zrealizowaniu kryteriów akceptacji bieżącego checkpointu uruchom `./scripts/verify-checkpoint.sh`.
    - Dopiero gdy skrypt zakończy się kodem `0`, zaktualizuj `PROGRESS.md` (oznacz checkpoint jako `[x] DONE`, wpisz skrót zmian i wskaż kolejny checkpoint) i wykonaj commit na `master`:
@@ -30,6 +31,7 @@ description: Nadrzędne reguły pracy agentów AI w projekcie KK Label Printer (
 | Zakres prac / Checkpointy | Wymagany Skill (`.agents/skills/...`) |
 | :--- | :--- |
 | Cykl TDD, aktualizacja `PROGRESS.md`, commity na `master`, wznawianie sesji (`CP-01..CP-12`) | `tdd-checkpoint-workflow` |
+| Czysty kod, brak błędów optymalizacyjnych (RAM/CPU/Compose/BLE) i niezależne Code Review (`CP-01..CP-12`) | `clean-code-and-review` |
 | Inicjalizacja Gradle, Detekt, ktlint, Lint, budowanie APK (`CP-01`, `CP-08`, `CP-12`) | `android-build-and-qa` |
 | Port `MultiMote/niimbluelib` dla B1 (203 DPI) i B1 Pro (300 DPI), BLE/SPP/USB (`CP-02`, `CP-03`, `CP-07`) | `niimbot-protocol-port` |
 | Geometria etykiet, centrowanie `[Tekst + Ikona]`, data po łuku, negatyw, dithering (`CP-04`, `CP-05`) | `label-canvas-renderer` |

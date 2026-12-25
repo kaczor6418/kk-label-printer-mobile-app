@@ -5,24 +5,25 @@
 ## Bieżący Stan Projektu
 
 - **Branch:** `master`
-- **Current Checkpoint:** `CP-01`
-- **Status:** `PENDING` (gotowy do rozpoczęcia implementacji)
-- **Last Completed Checkpoint:** `NONE` (faza specyfikacji i przygotowania SKILL-i zakończona)
+- **Current Checkpoint:** `CP-02`
+- **Status:** `PENDING` (gotowy do rozpoczęcia implementacji `CP-02`)
+- **Last Completed Checkpoint:** `CP-01` (szkielet wielomodułowy Gradle + ktlint + detekt + Android Lint + smoke testy)
 
 ## Active Session Handoff (Notatki dla kolejnej sesji agenta)
 
-- **Co jest gotowe:** Kompletna specyfikacja w `APPLICATION_DESCRIPTION.md`, reguły w `AGENTS.md`, skrypt walidacyjny `scripts/verify-checkpoint.sh` oraz zestaw 5 wyspecjalizowanych SKILL-i w `.agents/skills/`.
-- **Następny dokładny krok (`CP-01`):**
-  1. Wczytaj skille `tdd-checkpoint-workflow` oraz `android-build-and-qa`.
-  2. Utwórz Gradle Wrapper (Gradle 8.10+), `settings.gradle.kts` z modułami `:niimbot-protocol`, `:label-engine`, `:app` oraz `gradle/libs.versions.toml`.
-  3. Skonfiguruj `ktlint` i `detekt` we wszystkich modułach oraz pierwszy test weryfikacyjny w każdym module.
-  4. Uruchom `./scripts/verify-checkpoint.sh`, zaktualizuj ten plik (`CP-01` -> `[x] DONE`, `Current Checkpoint: CP-02`) i wykonaj commit `checkpoint(CP-01): initialize multi-module Android project with static analysis`.
+- **Co jest gotowe:**
+  - Szkielet wielomodułowy Gradle (`8.11.1`) z `settings.gradle.kts` (`:niimbot-protocol`, `:label-engine`, `:app`) i `gradle/libs.versions.toml` (Kotlin `2.0.21`, AGP `8.7.3`, KSP `2.0.21-1.0.28`, Compose BOM `2024.10.01`).
+  - Statyczna analiza `ktlint` (`.editorconfig`), `detekt` (`config/detekt/detekt.yml`) oraz `Android Lint` skonfigurowane we wszystkich modułach, wraz z testami dymnymi w `:niimbot-protocol`, `:label-engine` oraz `:app` (Robolectric Compose) i przejściem `./scripts/verify-checkpoint.sh`.
+- **Następny dokładny krok (`CP-02`):**
+  1. Wczytaj skille `tdd-checkpoint-workflow`, `niimbot-protocol-port` oraz `clean-code-and-review`, a w `APPLICATION_DESCRIPTION.md` sekcję 3.1–3.3.
+  2. Rozpocznij od testów **RED** w `:niimbot-protocol/src/test/`: ramkowanie `0x55 0x55 .. 0xAA 0xAA`, XOR checksum, koder/dekoder pakietów, `Connect (0xC1)`, `Heartbeat (0xDC)`, `PrinterInfo (0x40)`, `RfidInfo (0x1A)` i mapowanie SKU -> `LabelSpec`.
+  3. Zaimplementuj minimalny kod (**GREEN**), zrefaktoryzuj i zweryfikuj przez `./scripts/verify-checkpoint.sh --fast :niimbot-protocol` oraz pełne `./scripts/verify-checkpoint.sh`.
 
 ---
 
 ## Lista Checkpointów (`CP-01` .. `CP-12`)
 
-- [ ] **CP-01** — Inicjalizacja projektu wielomodułowego Gradle (`:niimbot-protocol`, `:label-engine`, `:app`), Version Catalog, Detekt, ktlint, Android Lint.
+- [x] **CP-01** — Inicjalizacja projektu wielomodułowego Gradle (`:niimbot-protocol`, `:label-engine`, `:app`), Version Catalog, Detekt, ktlint, Android Lint.
   - *Wymagane skille:* `tdd-checkpoint-workflow`, `android-build-and-qa`
 - [ ] **CP-02** — Port `niimbluelib` cz. 1 (`:niimbot-protocol`): ramki `0x55 0x55 .. 0xAA 0xAA`, XOR checksum, koder/dekoder pakietów, `Connect (0xC1)`, `Heartbeat (0xDC)`, `PrinterInfo (0x40)`, `RfidInfo (0x1A)` + katalog SKU -> `LabelSpec`.
   - *Wymagane skille:* `tdd-checkpoint-workflow`, `niimbot-protocol-port`

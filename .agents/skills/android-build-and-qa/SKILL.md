@@ -43,7 +43,14 @@ echo "ANDROID_HOME=${ANDROID_HOME:-UNSET}"
 
 Wszystkie 3 moduły muszą mieć aktywne i bezbłędne:
 1. **`ktlint`** (`org.jlleitschuh.gradle.ktlint`): wymusza oficjalny styl Kotlin + reguły nazewnictwa funkcji `@Composable` (konfiguracja w `.editorconfig`: `ktlint_function_naming_ignore_when_annotated_with = Composable`).
-2. **`detekt`** (`io.gitlab.arturbosch.detekt` z `detekt-formatting` lub `config/detekt/detekt.yml`): `buildUponDefaultConfig = true`, `maxIssues = 0`, wyłącz wyjątek `FunctionNaming` dla `@Composable` oraz `MagicNumber` w definicjach protokołu bajtowego (lub wydziel stałe hex do `object RequestCode`).
+2. **`detekt`** (`io.gitlab.arturbosch.detekt` z `config/detekt/detekt.yml`):
+   - `buildUponDefaultConfig = true`, `maxIssues = 0`.
+   - Włącz rygorystyczne zestawy reguł jakości i wydajności:
+     - `performance` (`ArrayPrimitive`, `ForEachOnRange`, `SpreadOperator`, `UnnecessaryTemporaryInstantiation`),
+     - `complexity` (`LongMethod` max `45`, `CyclomaticComplexMethod` max `12`, `LargeClass` max `300`),
+     - `coroutines` (`GlobalCoroutineUsage`, `RedundantSuspendModifier`, `SleepInsteadOfDelay`),
+     - `exceptions` (`SwallowedException`, `TooGenericExceptionCaught` z wyjątkiem dla granic I/O BT/USB mapowanych na `PrinterError`),
+     - `style` (`ForbiddenComment`, `UnusedPrivateMember`, `MagicNumber` z ignorowaniem definicji stałych i `@Composable` preview/kolorów; wyłącz `FunctionNaming` tylko dla funkcji adnotowanych `@Composable`).
 3. **`Android Lint`** w `:app`: `abortOnError = true`, `checkReleaseBuilds = true`.
 
 ## 4. Generowanie i Instalacja APK na Telefonie (Wymaganie Techniczne #12)

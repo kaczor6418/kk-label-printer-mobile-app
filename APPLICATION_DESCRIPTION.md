@@ -50,6 +50,7 @@ kk-label-printer-mobile-app/
 ├── .agents/
 │   └── skills/
 │       ├── tdd-checkpoint-workflow/SKILL.md
+│       ├── clean-code-and-review/SKILL.md
 │       ├── niimbot-protocol-port/SKILL.md
 │       ├── label-canvas-renderer/SKILL.md
 │       ├── senior-friendly-compose-ui/SKILL.md
@@ -401,7 +402,10 @@ Pasek jest zawsze przyklejony do dolnej krawędzi widocznego obszaru (gdy klawia
      2. Aktualizuje status checkpointu w `PROGRESS.md` (zapisując co zrobiono i co jest następnym krokiem).
      3. Wykonuje atomowy commit na `master` o formacie: `checkpoint(CP-XX): <krótki opis>`.
    - **Wznawianie sesji:** Nowy agent po resecie kontekstu lub wyczerpaniu tokenów czyta **wyłącznie** `AGENTS.md`, `PROGRESS.md` oraz `git status` / `git log -n 5`, a następnie od razu kontynuuje aktywny checkpoint bez ponownego skanowania ukończonych modułów.
-4. **Instalowalny pakiet APK:**
+4. **Czysty Kod, Optymalizacja i Niezależne Code Review (obowiązkowe co Checkpoint):**
+   - Kod produkcyjny w `src/main/` podlega twardym regułom ze skilla `clean-code-and-review`: całkowity zakaz operatora `!!`, zakaz połykania wyjątków, obowiązkowy downsampling zdjęć z galerii (`inSampleSize`), operacje pikselowe wyłącznie na tablicach prymitywnych (`IntArray`/`ByteArray`), brak alokacji obiektów wewnątrz `Canvas`/`DrawScope`, stabilne `key` na listach Compose, `collectAsStateWithLifecycle()` oraz ścisła izolacja I/O i CPU poza wątkiem `Main`.
+   - Przed każdym commitem checkpointu (`checkpoint(CP-XX): ...`) zmiany przechodzą niezależne **Code Review (`git diff`)** wykonywane przez osobnego agenta recenzującego; wszystkie błędy blokujące muszą zostać naprawione i zweryfikowane skryptem `./scripts/verify-checkpoint.sh` przed zapisaniem commita na `master`.
+5. **Instalowalny pakiet APK:**
    - Projekt musi budować gotowy do instalacji na telefonie plik APK komendą `./gradlew :app:assembleDebug` (oraz skonfigurowany wariant `release` z lokalnym kluczem podpisującym do instalacji bezpośrednio na telefonach domowników przez `adb install` lub menedżer plików Androida).
 
 ---
