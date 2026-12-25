@@ -217,14 +217,14 @@ class LabelBitmapRenderer(
         isAntiAlias = false
         textSize = fontSizePx
         isUnderlineText = draft.isUnderline
-        typeface = typefaceResolver.resolve(draft.fontFamily, draft.isBold, draft.isItalic)
+        typefaceResolver.applyTextStyle(this, draft.fontFamily, draft.isBold, draft.isItalic)
     }
 
     private fun createDatePaint(draft: LabelDraft, fontSizePx: Float): TextPaint = TextPaint().apply {
         color = Color.BLACK
         isAntiAlias = false
         textSize = fontSizePx
-        typeface = typefaceResolver.resolve(draft.fontFamily, isBold = true, isItalic = false)
+        typefaceResolver.applyTextStyle(this, draft.fontFamily, isBold = true, isItalic = false)
     }
 }
 
@@ -237,7 +237,7 @@ private class StaticLayoutTextMeasurer(
 
     override fun measure(request: TextMeasureRequest): MeasuredTextSize {
         measurePaint.textSize = request.fontSizePx
-        measurePaint.typeface = typefaceResolver.resolve(request.fontFamily, request.isBold, request.isItalic)
+        typefaceResolver.applyTextStyle(measurePaint, request.fontFamily, request.isBold, request.isItalic)
         val maxWidthPx = max(1, request.maxWidthPx.roundToInt())
         val layout = buildCenteredStaticLayout(request.text, measurePaint, maxWidthPx)
         var maxLineWidth = 0f

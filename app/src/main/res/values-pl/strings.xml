@@ -80,4 +80,83 @@
     <string name="date_order_yyyy_mm_dd">RRRR-MM-DD</string>
     <string name="date_order_mm_dd_yyyy">MM-DD-RRRR</string>
     <string name="date_separator_space">Spacja</string>
+
+    <!-- Kategorie ikon żywności -->
+    <string name="icon_cat_fruits">Owoce</string>
+    <string name="icon_cat_vegetables">Warzywa</string>
+    <string name="icon_cat_mushrooms">Grzyby</string>
+    <string name="icon_cat_meat_fish">Mięso i ryby</string>
+    <string name="icon_cat_meals">Zupy i dania</string>
+    <string name="icon_cat_dairy_bakery">Nabiał i wypieki</string>
+    <string name="icon_cat_herbs_sweet">Zioła i miód</string>
+    <string name="icon_cat_jars_freezing">Słoiki i mrożenie</string>
+
+    <!-- Ikony żywności: Owoce -->
+    <string name="icon_food_fruit_apple">Jabłko</string>
+    <string name="icon_food_fruit_cherries">Wiśnie</string>
+    <string name="icon_food_fruit_pear">Gruszka</string>
+    <string name="icon_food_fruit_citrus">Cytrus</string>
+    <string name="icon_food_fruit_grapes">Winogrona</string>
+    <string name="icon_food_fruit_watermelon">Arbuz</string>
+    <string name="icon_food_fruit_pineapple">Ananas</string>
+
+    <!-- Ikony żywności: Warzywa -->
+    <string name="icon_food_veg_carrot">Marchewka</string>
+    <string name="icon_food_veg_chili_mild">Papryka</string>
+    <string name="icon_food_veg_pumpkin">Dynia</string>
+    <string name="icon_food_veg_corn">Kukurydza</string>
+    <string name="icon_food_veg_sprout">Kiełki</string>
+    <string name="icon_food_veg_seed">Ziarna</string>
+
+    <!-- Ikony żywności: Grzyby i las -->
+    <string name="icon_food_forest_mushroom">Grzyb</string>
+    <string name="icon_food_forest_mushroom_outline">Kurka</string>
+    <string name="icon_food_forest_leaf">Liść laurowy</string>
+    <string name="icon_food_forest_peanut">Orzech</string>
+    <string name="icon_food_forest_pine_tree">Las</string>
+    <string name="icon_food_forest_grain">Zboże</string>
+
+    <!-- Ikony żywności: Mięso i ryby -->
+    <string name="icon_food_meat_drumstick">Drób</string>
+    <string name="icon_food_meat_steak">Stek</string>
+    <string name="icon_food_meat_sausage">Kiełbasa</string>
+    <string name="icon_food_meat_fish">Ryba</string>
+    <string name="icon_food_meat_pig">Wieprzowina</string>
+    <string name="icon_food_meat_cow">Wołowina</string>
+    <string name="icon_food_meat_rabbit">Królik</string>
+
+    <!-- Ikony żywności: Zupy i dania -->
+    <string name="icon_food_meal_bowl">Zupa</string>
+    <string name="icon_food_meal_pot">Garnek</string>
+    <string name="icon_food_meal_croissant">Rogalik</string>
+    <string name="icon_food_meal_sauce">Sos</string>
+    <string name="icon_food_meal_pizza">Pizza</string>
+    <string name="icon_food_meal_cutlery">Danie obiadowe</string>
+    <string name="icon_food_meal_pasta">Makaron</string>
+
+    <!-- Ikony żywności: Nabiał i wypieki -->
+    <string name="icon_food_dairy_bread">Chleb</string>
+    <string name="icon_food_dairy_cake">Ciasto</string>
+    <string name="icon_food_dairy_cookie">Ciastko</string>
+    <string name="icon_food_dairy_cheese">Ser</string>
+    <string name="icon_food_dairy_egg">Jajko</string>
+    <string name="icon_food_dairy_cup">Napój</string>
+    <string name="icon_food_dairy_baguette">Bagietka</string>
+
+    <!-- Ikony żywności: Zioła i miód -->
+    <string name="icon_food_herb_bee">Miód</string>
+    <string name="icon_food_herb_grass">Zioła</string>
+    <string name="icon_food_herb_chili_hot">Ostra papryczka</string>
+    <string name="icon_food_herb_flower">Kwiat bzu</string>
+    <string name="icon_food_herb_tea">Herbata</string>
+    <string name="icon_food_herb_candy">Słodkie</string>
+
+    <!-- Ikony żywności: Słoiki i mrożenie -->
+    <string name="icon_food_jar_preserve">Słoik</string>
+    <string name="icon_food_jar_snowflake">Mrożonka</string>
+    <string name="icon_food_jar_ice_cube">Kostka lodu</string>
+    <string name="icon_food_jar_bottle_wine">Butelka soku</string>
+    <string name="icon_food_jar_container">Pojemnik</string>
+    <string name="icon_food_jar_heart">Domowe z sercem</string>
+    <string name="icon_food_jar_fridge">Zamrażarka</string>
 </resources>
