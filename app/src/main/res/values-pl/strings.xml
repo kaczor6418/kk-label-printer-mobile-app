@@ -5,6 +5,7 @@
     <string name="cd_back">Wstecz</string>
     <string name="cd_settings">Ustawienia</string>
     <string name="cd_close_settings">Zamknij ustawienia</string>
+    <string name="cd_dropdown_arrow">Rozwiń listę</string>
     <string name="action_cancel">Anuluj</string>
     <string name="action_delete">Usuń</string>
     <string name="action_edit">Edytuj</string>
@@ -14,13 +15,32 @@
 
     <!-- Ekran startowy -->
     <string name="start_enable_bluetooth">Włącz Bluetooth</string>
-    <string name="start_pair_printer">Sparuj z drukarką</string>
+    <string name="start_pair_printer">Sparuj / Połącz z drukarką</string>
     <string name="start_connect_usb">Połącz kablem USB</string>
     <string name="start_searching_printer">Szukanie drukarki…</string>
+    <string name="start_connecting_to">Łączenie z %1$s…</string>
     <string name="start_connected_printer">Połączono: %1$s</string>
-    <string name="start_detected_label">Wykryta etykieta: %1$s</string>
+    <string name="start_detected_label">Etykieta: %1$s</string>
     <string name="start_select_label_size">Rozmiar etykiety</string>
     <string name="start_select_label_placeholder">Wybierz rozmiar etykiety</string>
+    <string name="start_select_printer_title">Wybierz drukarkę</string>
+    <string name="start_select_usb_title">Wybierz drukarkę USB</string>
+    <string name="start_no_printers_found">Nie znaleziono sparowanych drukarek Niimbot. Sparuj drukarkę w ustawieniach Bluetooth telefonu.</string>
+    <string name="start_refresh_devices">Odśwież listę</string>
+    <string name="start_open_bt_settings">Ustawienia Bluetooth</string>
+    <string name="start_disconnect">Rozłącz</string>
+    <string name="start_bt_disabled_hint">Włącz Bluetooth, aby połączyć się z drukarką Niimbot.</string>
+    <string name="start_bt_ready_hint">Włącz drukarkę Niimbot i naciśnij przycisk poniżej.</string>
+    <string name="start_error_bt_permission">Wymagane są uprawnienia Bluetooth, aby wyszukać i połączyć się z drukarką.</string>
+    <string name="start_error_usb_not_found">Nie wykryto podłączonej drukarki Niimbot przez USB. Sprawdź przewód OTG.</string>
+    <string name="start_error_usb_permission">Brak zgody na dostęp do urządzenia USB.</string>
+    <string name="start_error_usb_advanced_only">Połączenie USB jest dostępne wyłącznie w trybie zaawansowanym.</string>
+    <string name="start_error_connection_failed">Nie udało się połączyć z drukarką: %1$s</string>
+    <string name="start_error_disconnected">Rozłączono z drukarką.</string>
+    <string name="start_dismiss_error">Zamknij</string>
+    <string name="label_shape_rectangular">Prostokątna</string>
+    <string name="label_shape_square">Kwadratowa</string>
+    <string name="label_shape_round">Okrągła</string>
     <string name="title_gallery">Galeria</string>
 
     <!-- Ekran edycji -->
@@ -76,6 +96,10 @@
     <string name="settings_date_order">Kolejność daty</string>
     <string name="settings_date_separator">Separator daty</string>
     <string name="settings_print_density">Intensywność wydruku</string>
+    <string name="settings_font_size_range_hint">Zakres: %1$d–%2$d pt</string>
+    <string name="settings_nudge_step_range_hint">Zakres: %1$d–%2$d px</string>
+    <string name="settings_advanced_mode_desc">Odblokowuje kabel USB, galerię szablonów, obrazy i formatowanie tekstu.</string>
+    <string name="settings_density_option_default">%1$d (Domyślna)</string>
     <string name="date_order_dd_mm_yyyy">DD-MM-RRRR</string>
     <string name="date_order_yyyy_mm_dd">RRRR-MM-DD</string>
     <string name="date_order_mm_dd_yyyy">MM-DD-RRRR</string>

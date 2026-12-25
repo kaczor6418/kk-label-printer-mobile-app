@@ -35,15 +35,16 @@ class PrinterConnectionManager(
     val activeTransport: PrinterTransport?
         get() = currentTransport
 
+    /** Returns paired Niimbot Bluetooth printers. */
+    fun discoverBluetoothDevices(): List<BluetoothPrinterDevice> = deviceDiscovery.listBluetoothDevices()
+
+    /** Returns attached Niimbot USB OTG printers, or an empty list when [advancedMode] is disabled. */
+    fun discoverUsbDevices(advancedMode: Boolean): List<UsbPrinterDevice> =
+        if (advancedMode) deviceDiscovery.listUsbDevices() else emptyList()
+
     /** Returns paired Niimbot Bluetooth printers, plus USB OTG printers when [advancedMode] is enabled. */
-    fun discoverDevices(advancedMode: Boolean): List<PrinterDeviceDescriptor> {
-        val bluetoothDevices = deviceDiscovery.listBluetoothDevices()
-        return if (advancedMode) {
-            bluetoothDevices + deviceDiscovery.listUsbDevices()
-        } else {
-            bluetoothDevices
-        }
-    }
+    fun discoverDevices(advancedMode: Boolean): List<PrinterDeviceDescriptor> =
+        discoverBluetoothDevices() + discoverUsbDevices(advancedMode)
 
     /** Connects to [device], runs the Niimbot handshake, and updates [connectionState]. */
     suspend fun connect(device: PrinterDeviceDescriptor, advancedMode: Boolean): Result<ConnectedPrinterInfo> =
@@ -146,22 +147,22 @@ class PrinterConnectionManager(
         currentTransport = null
         previous?.disconnect()
     }
+}
 
-    private fun mapTransportError(
-        device: PrinterDeviceDescriptor,
-        exception: PrinterTransportException
-    ): PrinterConnectionError = when (exception) {
-        is PrinterTransportException.PermissionRequired ->
-            if (device is UsbPrinterDevice) {
-                PrinterConnectionError.UsbPermissionDenied
-            } else {
-                PrinterConnectionError.PermissionDenied
-            }
-        is PrinterTransportException.Timeout ->
-            PrinterConnectionError.ConnectFailed(exception.message ?: "Connection timed out.")
-        is PrinterTransportException.BleServiceNotFound,
-        is PrinterTransportException.DeviceUnavailable,
-        is PrinterTransportException.IoFailure ->
-            PrinterConnectionError.ConnectFailed(exception.message ?: "Connection failed.")
-    }
+private fun mapTransportError(
+    device: PrinterDeviceDescriptor,
+    exception: PrinterTransportException
+): PrinterConnectionError = when (exception) {
+    is PrinterTransportException.PermissionRequired ->
+        if (device is UsbPrinterDevice) {
+            PrinterConnectionError.UsbPermissionDenied
+        } else {
+            PrinterConnectionError.PermissionDenied
+        }
+    is PrinterTransportException.Timeout ->
+        PrinterConnectionError.ConnectFailed(exception.message ?: "Connection timed out.")
+    is PrinterTransportException.BleServiceNotFound,
+    is PrinterTransportException.DeviceUnavailable,
+    is PrinterTransportException.IoFailure ->
+        PrinterConnectionError.ConnectFailed(exception.message ?: "Connection failed.")
 }
