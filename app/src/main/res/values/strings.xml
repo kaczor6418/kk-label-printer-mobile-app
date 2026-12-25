@@ -45,6 +45,16 @@
 
     <!-- Editor screen -->
     <string name="editor_text_hint">Enter label text</string>
+    <string name="editor_tap_to_enter_text">Tap to enter text</string>
+    <string name="editor_label_canvas_cd">Label preview</string>
+    <string name="editor_close_panel">Close panel</string>
+    <string name="editor_select_image">Adjust image</string>
+    <string name="editor_image_load_error">Could not load the selected image.</string>
+    <string name="editor_decrease_font_size">Decrease font size</string>
+    <string name="editor_increase_font_size">Increase font size</string>
+    <string name="editor_style_bold_short">B</string>
+    <string name="editor_style_italic_short">I</string>
+    <string name="editor_style_underline_short">U</string>
     <string name="action_icons">Icons</string>
     <string name="action_add_date">Add date</string>
     <string name="action_remove_date">Remove date</string>

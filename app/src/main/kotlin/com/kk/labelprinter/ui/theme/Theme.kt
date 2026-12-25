@@ -79,6 +79,13 @@ private val SeniorTypography = Typography(
     )
 )
 
+/** Shared semantic palette values required by the editor specification (Section 5.2). */
+object EditorPalette {
+    val DestructiveRed: Color = Color(0xFFD32F2F)
+    val OnDestructiveRed: Color = Color(0xFFFFFFFF)
+    val WorkspaceBackground: Color = Color(0xFFDCE1E7)
+}
+
 /** High-contrast WCAG AAA Material 3 theme tailored for older adults (Section 1). */
 @Composable
 fun KKLabelPrinterTheme(content: @Composable () -> Unit) {

@@ -57,21 +57,24 @@ class LabelBitmapRenderer(
     private val typefaceResolver: LabelTypefaceResolver = DefaultLabelTypefaceResolver,
     private val iconResolver: LabelIconResolver = EmptyLabelIconResolver
 ) {
+    /** Creates a fresh text measurer safe for single-call layout calculations across threads. */
+    fun createTextMeasurer(): TextBlockMeasurer = StaticLayoutTextMeasurer(typefaceResolver)
+
     /** Produces a 1-bit bitmap sized strictly to the label canvas (`widthPx x heightPx`). */
     fun render(
         draft: LabelDraft,
         printerModel: PrinterModel,
         advancedMode: Boolean,
-        preloadedImage: Bitmap? = null
+        preloadedImage: Bitmap? = null,
+        includeText: Boolean = true
     ): RenderedLabelResult {
         val dateFontPx = LabelLayoutEngine.DATE_FONT_SIZE_PT * (printerModel.dpi / LabelLayoutEngine.POINTS_PER_INCH)
         val datePaint = createDatePaint(draft, dateFontPx)
-        val textMeasurer = StaticLayoutTextMeasurer(typefaceResolver)
         val layout = LabelLayoutEngine.calculateLayout(
             draft = draft,
             printerModel = printerModel,
             advancedMode = advancedMode,
-            textMeasurer = textMeasurer,
+            textMeasurer = createTextMeasurer(),
             dateFontDescentPx = datePaint.fontMetrics.descent
         )
         val widthPx = layout.metrics.canvasWidthPx
@@ -82,7 +85,7 @@ class LabelBitmapRenderer(
         if (attachment != null && preloadedImage != null) {
             renderDitheredImageLayer(binaryPixels, preloadedImage, attachment, widthPx, heightPx)
         }
-        renderForegroundOverlay(binaryPixels, draft, layout, datePaint)
+        renderForegroundOverlay(binaryPixels, draft, layout, datePaint, includeText = includeText)
 
         val maskSpec = LabelMaskSpec(
             widthPx = widthPx,
@@ -141,14 +144,17 @@ class LabelBitmapRenderer(
         targetPixels: ByteArray,
         draft: LabelDraft,
         layout: LabelLayoutResult,
-        datePaint: TextPaint
+        datePaint: TextPaint,
+        includeText: Boolean
     ) {
         val widthPx = layout.metrics.canvasWidthPx
         val heightPx = layout.metrics.canvasHeightPx
         val overlayBitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
         try {
             val canvas = Canvas(overlayBitmap)
-            layout.textLayout?.let { textLayout -> drawTextLayer(canvas, draft, textLayout) }
+            if (includeText) {
+                layout.textLayout?.let { textLayout -> drawTextLayer(canvas, draft, textLayout) }
+            }
             layout.iconLayout?.let { iconLayout -> drawIconLayer(canvas, iconLayout) }
             layout.dateLayout?.let { dateLayout -> drawDateLayer(canvas, dateLayout, datePaint) }
 

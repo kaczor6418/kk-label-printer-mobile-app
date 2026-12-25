@@ -30,24 +30,36 @@ import com.kk.labelprinter.R
 import com.kk.labelprinter.di.AppContainer
 import com.kk.labelprinter.engine.catalog.LabelSpecCatalog
 import com.kk.labelprinter.ui.common.localizedDisplayName
+import com.kk.labelprinter.ui.editor.EditorScreen
+import com.kk.labelprinter.ui.editor.EditorScreenCallbacks
+import com.kk.labelprinter.ui.editor.LabelSessionViewModel
 import com.kk.labelprinter.ui.settings.SettingsScreen
 import com.kk.labelprinter.ui.settings.SettingsViewModel
 import com.kk.labelprinter.ui.start.StartScreen
 import com.kk.labelprinter.ui.start.StartViewModel
 import com.kk.labelprinter.ui.theme.SeniorUiMetrics
 
-/** Root Compose navigation graph connecting [StartScreen], [SettingsScreen], and next-checkpoint routes. */
+/** Root Compose navigation graph connecting Start, Editor, Settings, and next-checkpoint routes. */
 @Composable
 fun KKLabelPrinterNavGraph(appContainer: AppContainer, navController: NavHostController = rememberNavController()) {
+    val sessionViewModel: LabelSessionViewModel = viewModel(
+        factory = LabelSessionViewModel.Factory(
+            settingsRepository = appContainer.settingsRepository,
+            connectionState = appContainer.printerConnectionManager.connectionState,
+            renderer = appContainer.labelBitmapRenderer,
+            draftImageStorage = appContainer.draftImageStorage
+        )
+    )
     NavHost(
         navController = navController,
         startDestination = AppRoutes.START
     ) {
-        startDestination(appContainer, navController)
+        startDestination(appContainer, navController, sessionViewModel)
         settingsDestination(appContainer, navController)
+        editorDestination(appContainer, navController, sessionViewModel)
         placeholderDestination(
-            route = AppRoutes.EDITOR,
-            titleRes = R.string.app_name,
+            route = AppRoutes.PRINT,
+            titleRes = R.string.title_print,
             navController = navController
         )
         placeholderDestination(
@@ -58,7 +70,11 @@ fun KKLabelPrinterNavGraph(appContainer: AppContainer, navController: NavHostCon
     }
 }
 
-private fun NavGraphBuilder.startDestination(appContainer: AppContainer, navController: NavHostController) {
+private fun NavGraphBuilder.startDestination(
+    appContainer: AppContainer,
+    navController: NavHostController,
+    sessionViewModel: LabelSessionViewModel
+) {
     composable(AppRoutes.START) {
         val startViewModel: StartViewModel = viewModel(
             factory = StartViewModel.Factory(
@@ -70,8 +86,31 @@ private fun NavGraphBuilder.startDestination(appContainer: AppContainer, navCont
         StartScreen(
             viewModel = startViewModel,
             onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) },
-            onStartClick = { spec -> navController.navigate(AppRoutes.editorRoute(spec.id)) },
+            onStartClick = { spec ->
+                sessionViewModel.startNewDraft(spec.id)
+                navController.navigate(AppRoutes.editorRoute(spec.id))
+            },
             onGalleryClick = { spec -> navController.navigate(AppRoutes.galleryRoute(spec.id)) }
+        )
+    }
+}
+
+private fun NavGraphBuilder.editorDestination(
+    appContainer: AppContainer,
+    navController: NavHostController,
+    sessionViewModel: LabelSessionViewModel
+) {
+    composable(AppRoutes.EDITOR) { backStackEntry ->
+        val specId = backStackEntry.arguments?.getString(AppRoutes.ARG_LABEL_SPEC_ID).orEmpty()
+        EditorScreen(
+            labelSpecId = specId,
+            sessionViewModel = sessionViewModel,
+            draftImageStorage = appContainer.draftImageStorage,
+            navigation = EditorScreenCallbacks(
+                onBack = { navController.popBackStack() },
+                onGoToPrint = { navController.navigate(AppRoutes.PRINT) },
+                onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) }
+            )
         )
     }
 }

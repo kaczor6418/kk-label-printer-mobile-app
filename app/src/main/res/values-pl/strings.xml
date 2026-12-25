@@ -45,6 +45,16 @@
 
     <!-- Ekran edycji -->
     <string name="editor_text_hint">Wpisz tekst etykiety</string>
+    <string name="editor_tap_to_enter_text">Dotknij, aby wpisać tekst</string>
+    <string name="editor_label_canvas_cd">Podgląd etykiety</string>
+    <string name="editor_close_panel">Zamknij panel</string>
+    <string name="editor_select_image">Dopasuj obraz</string>
+    <string name="editor_image_load_error">Nie udało się wczytać wybranego obrazu.</string>
+    <string name="editor_decrease_font_size">Zmniejsz rozmiar czcionki</string>
+    <string name="editor_increase_font_size">Zwiększ rozmiar czcionki</string>
+    <string name="editor_style_bold_short">B</string>
+    <string name="editor_style_italic_short">I</string>
+    <string name="editor_style_underline_short">U</string>
     <string name="action_icons">Ikony</string>
     <string name="action_add_date">Dodaj datę</string>
     <string name="action_remove_date">Usuń datę</string>

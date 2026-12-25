@@ -4,6 +4,7 @@ package com.kk.labelprinter.ui.navigation
 object AppRoutes {
     const val START: String = "start"
     const val SETTINGS: String = "settings"
+    const val PRINT: String = "print"
     const val EDITOR_BASE: String = "editor"
     const val GALLERY_BASE: String = "gallery"
     const val ARG_LABEL_SPEC_ID: String = "labelSpecId"
