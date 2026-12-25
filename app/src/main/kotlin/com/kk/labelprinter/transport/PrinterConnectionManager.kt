@@ -1,0 +1,167 @@
+package com.kk.labelprinter.transport
+
+import com.kk.labelprinter.protocol.PrintTaskException
+import com.kk.labelprinter.protocol.PrinterTransport
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * Coordinates printer discovery, BLE -> Classic SPP fallback, advanced-mode USB gating,
+ * Niimbot handshake (`Connect`, `DeviceType`, `RfidInfo`), and deterministic resource cleanup.
+ */
+class PrinterConnectionManager(
+    private val transportFactory: PrinterTransportFactory,
+    private val deviceDiscovery: PrinterDeviceDiscovery,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    timing: PrinterHandshakeTiming = PrinterHandshakeTiming()
+) {
+    private val handshakeRunner = PrinterHandshakeRunner(timing)
+    private val connectionMutex = Mutex()
+    private val _connectionState = MutableStateFlow<PrinterConnectionState>(PrinterConnectionState.Disconnected)
+
+    @Volatile
+    private var currentTransport: ConnectablePrinterTransport? = null
+
+    val connectionState: StateFlow<PrinterConnectionState> = _connectionState.asStateFlow()
+
+    val activeTransport: PrinterTransport?
+        get() = currentTransport
+
+    /** Returns paired Niimbot Bluetooth printers, plus USB OTG printers when [advancedMode] is enabled. */
+    fun discoverDevices(advancedMode: Boolean): List<PrinterDeviceDescriptor> {
+        val bluetoothDevices = deviceDiscovery.listBluetoothDevices()
+        return if (advancedMode) {
+            bluetoothDevices + deviceDiscovery.listUsbDevices()
+        } else {
+            bluetoothDevices
+        }
+    }
+
+    /** Connects to [device], runs the Niimbot handshake, and updates [connectionState]. */
+    suspend fun connect(device: PrinterDeviceDescriptor, advancedMode: Boolean): Result<ConnectedPrinterInfo> =
+        connectionMutex.withLock {
+            if (device is UsbPrinterDevice && !advancedMode) {
+                _connectionState.value = PrinterConnectionState.Error(PrinterConnectionError.UsbRequiresAdvancedMode)
+                return Result.failure(PrinterTransportException.DeviceUnavailable("USB requires advanced mode."))
+            }
+            withContext(ioDispatcher) {
+                disconnectCurrentUnlocked()
+                _connectionState.value = PrinterConnectionState.Connecting(device)
+                establishSession(device)
+            }
+        }
+
+    /** Disconnects any active printer transport and resets state to [PrinterConnectionState.Disconnected]. */
+    suspend fun disconnect() = connectionMutex.withLock {
+        withContext(ioDispatcher + NonCancellable) {
+            disconnectCurrentUnlocked()
+            _connectionState.value = PrinterConnectionState.Disconnected
+        }
+    }
+
+    private suspend fun establishSession(device: PrinterDeviceDescriptor): Result<ConnectedPrinterInfo> {
+        var activeAttempt: ConnectablePrinterTransport? = null
+        return try {
+            val (transport, kind) = connectTransport(device)
+            activeAttempt = transport
+            val handshake = handshakeRunner.performHandshake(transport, device.displayName)
+            currentTransport = transport
+            val info = ConnectedPrinterInfo(
+                device = device,
+                model = handshake.model,
+                transportKind = kind,
+                rfidResult = handshake.rfidResult
+            )
+            _connectionState.value = PrinterConnectionState.Connected(info)
+            Result.success(info)
+        } catch (exception: CancellationException) {
+            withContext(NonCancellable) { activeAttempt?.disconnect() }
+            throw exception
+        } catch (exception: PrinterTransportException) {
+            activeAttempt?.disconnect()
+            _connectionState.value = PrinterConnectionState.Error(mapTransportError(device, exception))
+            Result.failure(exception)
+        } catch (exception: PrintTaskException) {
+            activeAttempt?.disconnect()
+            val error = PrinterConnectionError.HandshakeFailed(exception.message ?: "Handshake failed.")
+            _connectionState.value = PrinterConnectionState.Error(error)
+            Result.failure(exception)
+        }
+    }
+
+    private suspend fun connectTransport(
+        device: PrinterDeviceDescriptor
+    ): Pair<ConnectablePrinterTransport, PrinterConnectionKind> = when (device) {
+        is BluetoothPrinterDevice -> connectBluetoothWithFallback(device)
+        is UsbPrinterDevice -> {
+            val usbTransport = transportFactory.createUsbTransport(device)
+            connectOrDisconnect(usbTransport)
+            usbTransport to PrinterConnectionKind.USB
+        }
+    }
+
+    private suspend fun connectBluetoothWithFallback(
+        device: BluetoothPrinterDevice
+    ): Pair<ConnectablePrinterTransport, PrinterConnectionKind> {
+        val bleTransport = transportFactory.createBleTransport(device)
+        return try {
+            bleTransport.connect()
+            bleTransport to PrinterConnectionKind.BLE
+        } catch (_: PrinterTransportException.BleServiceNotFound) {
+            bleTransport.disconnect()
+            val sppTransport = transportFactory.createClassicSppTransport(device)
+            connectOrDisconnect(sppTransport)
+            sppTransport to PrinterConnectionKind.CLASSIC_SPP
+        } catch (exception: CancellationException) {
+            withContext(NonCancellable) { bleTransport.disconnect() }
+            throw exception
+        } catch (exception: PrinterTransportException) {
+            bleTransport.disconnect()
+            throw exception
+        }
+    }
+
+    private suspend fun connectOrDisconnect(transport: ConnectablePrinterTransport) {
+        try {
+            transport.connect()
+        } catch (exception: CancellationException) {
+            withContext(NonCancellable) { transport.disconnect() }
+            throw exception
+        } catch (exception: PrinterTransportException) {
+            transport.disconnect()
+            throw exception
+        }
+    }
+
+    private suspend fun disconnectCurrentUnlocked() {
+        val previous = currentTransport
+        currentTransport = null
+        previous?.disconnect()
+    }
+
+    private fun mapTransportError(
+        device: PrinterDeviceDescriptor,
+        exception: PrinterTransportException
+    ): PrinterConnectionError = when (exception) {
+        is PrinterTransportException.PermissionRequired ->
+            if (device is UsbPrinterDevice) {
+                PrinterConnectionError.UsbPermissionDenied
+            } else {
+                PrinterConnectionError.PermissionDenied
+            }
+        is PrinterTransportException.Timeout ->
+            PrinterConnectionError.ConnectFailed(exception.message ?: "Connection timed out.")
+        is PrinterTransportException.BleServiceNotFound,
+        is PrinterTransportException.DeviceUnavailable,
+        is PrinterTransportException.IoFailure ->
+            PrinterConnectionError.ConnectFailed(exception.message ?: "Connection failed.")
+    }
+}
