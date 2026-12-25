@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -53,20 +52,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kk.labelprinter.R
 import com.kk.labelprinter.engine.catalog.LabelSpecCatalog
 import com.kk.labelprinter.engine.model.FontFamilyId
 import com.kk.labelprinter.engine.model.LabelDraft
-import com.kk.labelprinter.protocol.LabelShape
 import com.kk.labelprinter.protocol.LabelSpec
 import com.kk.labelprinter.ui.common.localizedDisplayName
+import com.kk.labelprinter.ui.common.resolveLabelComposeShape
 import com.kk.labelprinter.ui.theme.EditorPalette
 import com.kk.labelprinter.ui.theme.SeniorUiMetrics
 
-private const val MAX_CORNER_RADIUS_FRACTION: Float = 0.2f
 private const val MIN_INLINE_FONT_SP: Int = 14
 private const val MAX_INLINE_FONT_SP: Int = 34
 private const val INLINE_EDITOR_BACKDROP_ALPHA: Float = 0.88f
@@ -133,7 +130,7 @@ private fun EditorLabelCanvas(
     val canvasCd = stringResource(R.string.editor_label_canvas_cd)
 
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
-        val labelShape = resolveLabelShape(labelSpec, aspectRatio, maxWidth, maxHeight)
+        val labelShape = resolveLabelComposeShape(labelSpec, maxWidth, maxHeight)
         val borderColor = if (isImageManipulating) {
             MaterialTheme.colorScheme.primary
         } else {
@@ -154,16 +151,6 @@ private fun EditorLabelCanvas(
         }
     }
 }
-
-private fun resolveLabelShape(labelSpec: LabelSpec, aspectRatio: Float, maxWidth: Dp, maxHeight: Dp): Shape =
-    if (labelSpec.shape == LabelShape.ROUND) {
-        CircleShape
-    } else {
-        val fraction = (LabelSpecCatalog.cornerRadiusMm(labelSpec) / labelSpec.heightMm.toFloat())
-            .coerceIn(0f, MAX_CORNER_RADIUS_FRACTION)
-        val baseDim = if (maxWidth / aspectRatio <= maxHeight) maxWidth / aspectRatio else maxHeight
-        RoundedCornerShape(baseDim * fraction)
-    }
 
 @Composable
 private fun InteractiveCanvasContent(

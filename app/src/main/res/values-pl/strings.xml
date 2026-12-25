@@ -80,16 +80,28 @@
     <!-- Ekran druku -->
     <string name="title_print">Drukuj</string>
     <string name="print_copies_label">Liczba kopii</string>
+    <string name="print_copies_range_hint">Zakres: %1$d–%2$d</string>
     <string name="print_decrease_copies">Zmniejsz liczbę kopii</string>
     <string name="print_increase_copies">Zwiększ liczbę kopii</string>
     <string name="print_negative">Negatyw</string>
+    <string name="print_preview_cd">Podgląd etykiety do druku</string>
     <string name="action_print_submit">Wydrukuj</string>
-    <string name="print_in_progress">Drukowanie %1$d / %2$d…</string>
+    <string name="print_in_progress">Drukowanie kopii %1$d z %2$d…</string>
+    <string name="print_retry">Spróbuj ponownie</string>
+    <string name="print_error_title">Błąd drukowania</string>
+    <string name="print_error_disconnected">Drukarka jest rozłączona. Połącz drukarkę na ekranie startowym.</string>
+    <string name="print_error_timeout">Drukarka nie odpowiada. Sprawdź papier i zamknięcie pokrywy.</string>
+    <string name="print_error_rejected">Drukarka odrzuciła zadanie. Sprawdź papier, pokrywę i baterię.</string>
+    <string name="print_error_stalled">Drukowanie zatrzymane (%1$d z %2$d). Sprawdź papier lub pokrywę.</string>
+    <string name="print_error_generic">Nie udało się wydrukować etykiety. Spróbuj ponownie.</string>
     <string name="print_success">Wydruk zakończony</string>
     <string name="print_template_saved">Zapisano w Galerii</string>
 
     <!-- Ekran galerii -->
     <string name="gallery_empty">Brak zapisanych szablonów</string>
+    <string name="gallery_empty_hint">Zapisz etykietę z widoku druku, aby użyć jej ponownie później.</string>
+    <string name="gallery_template_preview_cd">Podgląd szablonu</string>
+    <string name="gallery_untitled_template">Etykieta bez tekstu</string>
     <string name="gallery_mismatch_badge">Wymaga %1$s</string>
     <string name="gallery_delete_title">Usuń szablon</string>
     <string name="gallery_delete_message">Czy na pewno chcesz usunąć ten szablon? Tej operacji nie można cofnąć.</string>

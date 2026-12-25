@@ -80,16 +80,28 @@
     <!-- Print screen -->
     <string name="title_print">Print</string>
     <string name="print_copies_label">Number of copies</string>
+    <string name="print_copies_range_hint">Range: %1$d–%2$d</string>
     <string name="print_decrease_copies">Decrease copies</string>
     <string name="print_increase_copies">Increase copies</string>
     <string name="print_negative">Negative</string>
+    <string name="print_preview_cd">Label print preview</string>
     <string name="action_print_submit">Print</string>
-    <string name="print_in_progress">Printing %1$d / %2$d…</string>
+    <string name="print_in_progress">Printing copy %1$d of %2$d…</string>
+    <string name="print_retry">Try again</string>
+    <string name="print_error_title">Print error</string>
+    <string name="print_error_disconnected">Printer is disconnected. Connect your printer on the start screen.</string>
+    <string name="print_error_timeout">Printer is not responding. Check the paper roll and cover.</string>
+    <string name="print_error_rejected">Printer rejected the job. Check paper, cover, and battery.</string>
+    <string name="print_error_stalled">Printing stopped (%1$d of %2$d). Check paper roll or cover.</string>
+    <string name="print_error_generic">Could not print the label. Please try again.</string>
     <string name="print_success">Print finished</string>
     <string name="print_template_saved">Saved to Gallery</string>
 
     <!-- Gallery screen -->
     <string name="gallery_empty">No saved templates yet</string>
+    <string name="gallery_empty_hint">Save a label from the print screen to reuse it later.</string>
+    <string name="gallery_template_preview_cd">Template preview</string>
+    <string name="gallery_untitled_template">Untitled label</string>
     <string name="gallery_mismatch_badge">Requires %1$s</string>
     <string name="gallery_delete_title">Delete template</string>
     <string name="gallery_delete_message">Are you sure you want to delete this template? This action cannot be undone.</string>

@@ -8,8 +8,10 @@ import com.kk.labelprinter.protocol.PrinterModel
 import com.kk.labelprinter.render.DownsampledImageDecoder
 import com.kk.labelprinter.render.LabelBitmapRenderer
 import com.kk.labelprinter.render.PrintBitmapConverter
+import com.kk.labelprinter.render.RenderedLabelResult
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.sync.Mutex
@@ -17,11 +19,17 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Immutable parameters identifying a single debounced 1-bit label preview render. */
-internal data class PreviewRequest(
+data class PreviewRequest(
     val draft: LabelDraft,
     val printerModel: PrinterModel,
     val advancedMode: Boolean,
     val includeText: Boolean
+)
+
+/** Combines the Compose [RenderedLabelPreview] with the raw [RenderedLabelResult] for printing. */
+data class RenderedLabelWithPreview(
+    val preview: RenderedLabelPreview,
+    val renderedResult: RenderedLabelResult
 )
 
 /**
@@ -29,7 +37,7 @@ internal data class PreviewRequest(
  * deletion, and 1-bit preview rendering on [computeDispatcher] so bitmap decoding never
  * races against file deletion or recycling.
  */
-internal class EditorPreviewCoordinator(
+class EditorPreviewCoordinator(
     private val renderer: LabelBitmapRenderer,
     private val ioDispatcher: CoroutineDispatcher,
     private val computeDispatcher: CoroutineDispatcher
@@ -39,7 +47,10 @@ internal class EditorPreviewCoordinator(
     private var cachedImagePath: String? = null
     private var cachedImageBitmap: Bitmap? = null
 
-    suspend fun renderPreview(request: PreviewRequest): RenderedLabelPreview? = if (released.get()) {
+    suspend fun renderPreview(request: PreviewRequest): RenderedLabelPreview? =
+        renderPreviewWithResult(request)?.preview
+
+    suspend fun renderPreviewWithResult(request: PreviewRequest): RenderedLabelWithPreview? = if (released.get()) {
         null
     } else {
         cacheMutex.withLock {
@@ -62,17 +73,25 @@ internal class EditorPreviewCoordinator(
         }
     }
 
-    /** Releases the cached source bitmap safely after [activeRenderJob] finishes (if any). */
-    fun releaseAfter(activeRenderJob: Job?) {
+    /** Releases the cached source bitmap safely after all active [renderJobs] finish. */
+    fun releaseAfter(vararg renderJobs: Job?) {
         released.set(true)
-        if (activeRenderJob == null || activeRenderJob.isCompleted) {
+        val pending = renderJobs.filterNotNull().filter { !it.isCompleted }
+        if (pending.isEmpty()) {
             recycleIfUnlocked()
         } else {
-            activeRenderJob.invokeOnCompletion { recycleIfUnlocked() }
+            val remaining = AtomicInteger(pending.size)
+            for (job in pending) {
+                job.invokeOnCompletion {
+                    if (remaining.decrementAndGet() == 0) {
+                        recycleIfUnlocked()
+                    }
+                }
+            }
         }
     }
 
-    private suspend fun renderBitmapOnCompute(request: PreviewRequest, sourceImage: Bitmap?): RenderedLabelPreview =
+    private suspend fun renderBitmapOnCompute(request: PreviewRequest, sourceImage: Bitmap?): RenderedLabelWithPreview =
         withContext(computeDispatcher) {
             val rendered = renderer.render(
                 draft = request.draft,
@@ -82,11 +101,14 @@ internal class EditorPreviewCoordinator(
                 includeText = request.includeText
             )
             val argbBitmap = PrintBitmapConverter.toArgbBitmap(rendered.labelBitmap)
-            RenderedLabelPreview(
-                bitmap = argbBitmap.asImageBitmap(),
-                widthPx = rendered.labelBitmap.widthPx,
-                heightPx = rendered.labelBitmap.heightPx,
-                layout = rendered.layout
+            RenderedLabelWithPreview(
+                preview = RenderedLabelPreview(
+                    bitmap = argbBitmap.asImageBitmap(),
+                    widthPx = rendered.labelBitmap.widthPx,
+                    heightPx = rendered.labelBitmap.heightPx,
+                    layout = rendered.layout
+                ),
+                renderedResult = rendered
             )
         }
 

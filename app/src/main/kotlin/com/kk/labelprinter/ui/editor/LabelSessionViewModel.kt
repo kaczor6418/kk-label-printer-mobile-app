@@ -68,19 +68,36 @@ class LabelSessionViewModel(
     /** Creates a brand-new empty draft initialized from the latest persisted [AppSettings]. */
     fun startNewDraft(labelSpecId: String) {
         val freshDraft = LabelDraft.fromSettings(labelSpecId = labelSpecId, settings = _uiState.value.settings)
+        replaceDraft(freshDraft)
+    }
+
+    /** Loads an existing [draft] (for example from Gallery Edit/Print) into the active session. */
+    fun loadDraft(draft: LabelDraft) {
+        replaceDraft(draft)
+    }
+
+    /** Toggles the `Negatyw` inversion flag on the active [LabelDraft]. */
+    fun setNegative(isNegative: Boolean) {
+        _uiState.update { state ->
+            val current = state.draft ?: return@update state
+            if (current.isNegative == isNegative) state else state.copy(draft = current.copy(isNegative = isNegative))
+        }
+    }
+
+    private fun replaceDraft(nextDraft: LabelDraft) {
         val previousImagePath = _uiState.value.draft?.imageAttachment?.localImagePath
         _uiState.update { state ->
             state.copy(
-                draft = freshDraft,
+                draft = nextDraft,
                 isEditingText = false,
                 activePanel = EditorPanel.NONE,
-                fontSizeInput = NumericInputState(freshDraft.fontSizePt.toString()),
+                fontSizeInput = NumericInputState(nextDraft.fontSizePt.toString()),
                 preview = null,
                 showImageLoadError = false
             )
         }
-        if (previousImagePath != null) {
-            deleteOldDraftImage(previousImagePath)
+        if (previousImagePath != null && previousImagePath != nextDraft.imageAttachment?.localImagePath) {
+            scheduleDraftImageDelete(viewModelScope, previewCoordinator, draftImageStorage, previousImagePath)
         }
     }
 
@@ -98,7 +115,9 @@ class LabelSessionViewModel(
             obsoletePath = result.obsoleteDraftImagePath
             result.nextState
         }
-        obsoletePath?.let(::deleteOldDraftImage)
+        obsoletePath?.let { path ->
+            scheduleDraftImageDelete(viewModelScope, previewCoordinator, draftImageStorage, path)
+        }
     }
 
     override fun onCleared() {
@@ -149,20 +168,10 @@ class LabelSessionViewModel(
                 .collectLatest { request ->
                     val preview = previewCoordinator.renderPreview(request) ?: return@collectLatest
                     _uiState.update { state ->
-                        if (state.matchesRequest(request)) state.copy(preview = preview) else state
+                        if (matchesPreviewRequest(state, request)) state.copy(preview = preview) else state
                     }
                 }
         }
-    }
-
-    private fun EditorUiState.matchesRequest(request: PreviewRequest): Boolean = draft == request.draft &&
-        printerModel == request.printerModel &&
-        settings.advancedMode == request.advancedMode &&
-        isEditingText == !request.includeText
-
-    private fun deleteOldDraftImage(path: String) {
-        val storage = draftImageStorage ?: return
-        viewModelScope.launch { previewCoordinator.deleteDraftImage(path, storage) }
     }
 
     /** Factory creating [LabelSessionViewModel] with explicit dependencies. */
@@ -181,3 +190,20 @@ class LabelSessionViewModel(
         ) as T
     }
 }
+
+private fun scheduleDraftImageDelete(
+    scope: kotlinx.coroutines.CoroutineScope,
+    coordinator: EditorPreviewCoordinator,
+    storage: DraftImageStorage?,
+    path: String
+) {
+    if (storage != null) {
+        scope.launch { coordinator.deleteDraftImage(path, storage) }
+    }
+}
+
+private fun matchesPreviewRequest(state: EditorUiState, request: PreviewRequest): Boolean =
+    state.draft == request.draft &&
+        state.printerModel == request.printerModel &&
+        state.settings.advancedMode == request.advancedMode &&
+        state.isEditingText == !request.includeText

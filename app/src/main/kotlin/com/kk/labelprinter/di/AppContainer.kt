@@ -4,6 +4,9 @@ import android.content.Context
 import com.kk.labelprinter.data.settings.AppSettingsRepository
 import com.kk.labelprinter.data.settings.DataStoreAppSettingsRepository
 import com.kk.labelprinter.data.settings.appSettingsDataStore
+import com.kk.labelprinter.data.templates.LabelPrinterDatabase
+import com.kk.labelprinter.data.templates.RoomSavedTemplateRepository
+import com.kk.labelprinter.data.templates.SavedTemplateRepository
 import com.kk.labelprinter.i18n.AndroidAppLocaleController
 import com.kk.labelprinter.i18n.AppLocaleController
 import com.kk.labelprinter.render.AndroidLabelIconResolver
@@ -55,6 +58,13 @@ class AppContainer(context: Context) {
 
     val draftImageStorage: DraftImageStorage by lazy {
         FileDraftImageStorage(draftImagesDir = File(appContext.filesDir, DRAFT_IMAGES_DIR_NAME))
+    }
+
+    val savedTemplateRepository: SavedTemplateRepository by lazy {
+        RoomSavedTemplateRepository(
+            dao = LabelPrinterDatabase.getInstance(appContext).savedTemplateDao(),
+            filesRootDir = appContext.filesDir
+        )
     }
 
     private companion object {
