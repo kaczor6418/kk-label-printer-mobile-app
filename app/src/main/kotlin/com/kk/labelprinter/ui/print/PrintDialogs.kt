@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -46,6 +47,7 @@ internal fun PrintProgressDialog(progress: PrintJobProgressUi, onCancel: () -> U
             OutlinedButton(
                 onClick = onCancel,
                 modifier = Modifier
+                    .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
                     .heightIn(min = SeniorUiMetrics.MinIconTouchTarget)
                     .testTag("btn_cancel_print")
             ) {
@@ -61,14 +63,7 @@ internal fun PrintProgressDialog(progress: PrintJobProgressUi, onCancel: () -> U
 
 @Composable
 internal fun PrintErrorDialog(error: PrintError, onRetry: () -> Unit, onDismiss: () -> Unit) {
-    val message = when (error) {
-        PrintError.PrinterDisconnected -> stringResource(R.string.print_error_disconnected)
-        PrintError.CommandTimeout -> stringResource(R.string.print_error_timeout)
-        PrintError.CommandRejected -> stringResource(R.string.print_error_rejected)
-        is PrintError.PrintStalled ->
-            stringResource(R.string.print_error_stalled, error.printedPages, error.totalPages)
-        PrintError.GenericFailure -> stringResource(R.string.print_error_generic)
-    }
+    val message = error.toLocalizedMessage()
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("dialog_print_error"),
@@ -82,6 +77,7 @@ internal fun PrintErrorDialog(error: PrintError, onRetry: () -> Unit, onDismiss:
             Button(
                 onClick = onRetry,
                 modifier = Modifier
+                    .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
                     .heightIn(min = SeniorUiMetrics.MinIconTouchTarget)
                     .testTag("btn_retry_print")
             ) {
@@ -96,6 +92,7 @@ internal fun PrintErrorDialog(error: PrintError, onRetry: () -> Unit, onDismiss:
             TextButton(
                 onClick = onDismiss,
                 modifier = Modifier
+                    .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
                     .heightIn(min = SeniorUiMetrics.MinIconTouchTarget)
                     .testTag("btn_dismiss_print_error")
             ) {
@@ -103,4 +100,13 @@ internal fun PrintErrorDialog(error: PrintError, onRetry: () -> Unit, onDismiss:
             }
         }
     )
+}
+
+@Composable
+private fun PrintError.toLocalizedMessage(): String = when (this) {
+    PrintError.PrinterDisconnected -> stringResource(R.string.print_error_disconnected)
+    PrintError.CommandTimeout -> stringResource(R.string.print_error_timeout)
+    PrintError.CommandRejected -> stringResource(R.string.print_error_rejected)
+    is PrintError.PrintStalled -> stringResource(R.string.print_error_stalled, printedPages, totalPages)
+    PrintError.GenericFailure -> stringResource(R.string.print_error_generic)
 }

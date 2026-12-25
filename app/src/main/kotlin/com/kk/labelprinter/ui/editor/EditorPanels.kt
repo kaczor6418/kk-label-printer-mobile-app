@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.sp
 import com.kk.labelprinter.R
 import com.kk.labelprinter.engine.layout.NudgeDirection
 import com.kk.labelprinter.engine.model.LabelDraft
-import com.kk.labelprinter.ui.theme.EditorPalette
 import com.kk.labelprinter.ui.theme.SeniorUiMetrics
 
 @Composable
@@ -185,8 +184,8 @@ private fun DeleteImageButton(onClick: () -> Unit) {
     Button(
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(
-            containerColor = EditorPalette.DestructiveRed,
-            contentColor = EditorPalette.OnDestructiveRed
+            containerColor = MaterialTheme.colorScheme.error,
+            contentColor = MaterialTheme.colorScheme.onError
         ),
         modifier = Modifier
             .sizeIn(minWidth = SeniorUiMetrics.MinIconTouchTarget, minHeight = SeniorUiMetrics.MinIconTouchTarget)

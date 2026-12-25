@@ -131,7 +131,8 @@ class PrintViewModel(
                     draft = draft,
                     printerModel = model,
                     advancedMode = settings.advancedMode,
-                    includeText = true
+                    includeText = true,
+                    clipToPrinthead = true
                 )
             }
                 .distinctUntilChanged()
@@ -225,7 +226,8 @@ class PrintViewModel(
             draft = request.draft,
             printerModel = request.model,
             advancedMode = request.advancedMode,
-            includeText = true
+            includeText = true,
+            clipToPrinthead = true
         )
         val rendered = resolveRenderedForPrint(previewRequest) ?: throw IOException("Render aborted")
         val printheadBitmap = withContext(config.computeDispatcher) { rendered.toPrintheadBitmap(request.model) }

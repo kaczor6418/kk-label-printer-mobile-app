@@ -276,11 +276,11 @@ private fun GalleryOutlinedActionButton(
     icon: @Composable () -> Unit
 ) {
     val colors = if (config.isDestructive) {
-        ButtonDefaults.outlinedButtonColors(contentColor = EditorPalette.DestructiveRed)
+        ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
     } else {
         ButtonDefaults.outlinedButtonColors()
     }
-    val border = if (config.isDestructive) BorderStroke(1.dp, EditorPalette.DestructiveRed) else null
+    val border = if (config.isDestructive) BorderStroke(1.dp, MaterialTheme.colorScheme.error) else null
     OutlinedButton(
         onClick = config.onClick,
         enabled = config.enabled,

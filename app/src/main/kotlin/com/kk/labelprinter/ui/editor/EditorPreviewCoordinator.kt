@@ -3,6 +3,7 @@ package com.kk.labelprinter.ui.editor
 import android.graphics.Bitmap
 import android.util.Log
 import androidx.compose.ui.graphics.asImageBitmap
+import com.kk.labelprinter.engine.layout.LabelLayoutEngine
 import com.kk.labelprinter.engine.model.LabelDraft
 import com.kk.labelprinter.protocol.PrinterModel
 import com.kk.labelprinter.render.DownsampledImageDecoder
@@ -23,7 +24,8 @@ data class PreviewRequest(
     val draft: LabelDraft,
     val printerModel: PrinterModel,
     val advancedMode: Boolean,
-    val includeText: Boolean
+    val includeText: Boolean,
+    val clipToPrinthead: Boolean = false
 )
 
 /** Combines the Compose [RenderedLabelPreview] with the raw [RenderedLabelResult] for printing. */
@@ -100,7 +102,19 @@ class EditorPreviewCoordinator(
                 preloadedImage = sourceImage,
                 includeText = request.includeText
             )
-            val argbBitmap = PrintBitmapConverter.toArgbBitmap(rendered.labelBitmap)
+            val argbBitmap = if (
+                request.clipToPrinthead &&
+                rendered.labelBitmap.widthPx > request.printerModel.printheadPixels
+            ) {
+                val placement = LabelLayoutEngine.computePrintheadPlacement(
+                    labelSpec = rendered.layout.metrics.labelSpec,
+                    printerModel = request.printerModel
+                )
+                val printheadBitmap = rendered.toPrintheadBitmap(request.printerModel)
+                PrintBitmapConverter.toPrintheadSheetArgbBitmap(printheadBitmap, placement)
+            } else {
+                PrintBitmapConverter.toArgbBitmap(rendered.labelBitmap)
+            }
             RenderedLabelWithPreview(
                 preview = RenderedLabelPreview(
                     bitmap = argbBitmap.asImageBitmap(),

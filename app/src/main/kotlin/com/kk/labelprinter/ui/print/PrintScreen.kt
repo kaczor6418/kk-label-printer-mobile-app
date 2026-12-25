@@ -1,6 +1,7 @@
 package com.kk.labelprinter.ui.print
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -77,11 +79,11 @@ fun PrintScreenContent(uiState: PrintUiState, onAction: (PrintAction) -> Unit, c
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding(),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = { PrintTopBar(onBack = callbacks.onBack) }
     ) { innerPadding ->
         PrintScreenBody(
             uiState = uiState,
+            snackbarHostState = snackbarHostState,
             onAction = onAction,
             modifier = Modifier.padding(innerPadding)
         )
@@ -103,35 +105,46 @@ fun PrintScreenContent(uiState: PrintUiState, onAction: (PrintAction) -> Unit, c
 }
 
 @Composable
-private fun PrintScreenBody(uiState: PrintUiState, onAction: (PrintAction) -> Unit, modifier: Modifier = Modifier) {
+private fun PrintScreenBody(
+    uiState: PrintUiState,
+    snackbarHostState: SnackbarHostState,
+    onAction: (PrintAction) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = SeniorUiMetrics.ScreenHorizontalPadding, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            PrintLabelPreviewSection(
-                labelSpec = uiState.labelSpec,
-                printerModel = uiState.printerModel,
-                preview = uiState.preview
-            )
-            PrintCopiesSelector(
-                copies = uiState.copies,
-                copiesInput = uiState.copiesInput,
-                enabled = !uiState.isBusy,
-                onStepCopies = { onAction(PrintAction.StepCopies(it)) },
-                onUpdateInput = { onAction(PrintAction.UpdateCopiesInput(it)) }
-            )
-            PrintNegativeRow(
-                isNegative = uiState.isNegative,
-                enabled = !uiState.isBusy,
-                onToggle = { onAction(PrintAction.ToggleNegative(it)) }
+        Box(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                PrintLabelPreviewSection(
+                    labelSpec = uiState.labelSpec,
+                    printerModel = uiState.printerModel,
+                    preview = uiState.preview
+                )
+                PrintCopiesSelector(
+                    copies = uiState.copies,
+                    copiesInput = uiState.copiesInput,
+                    enabled = !uiState.isBusy,
+                    onStepCopies = { onAction(PrintAction.StepCopies(it)) },
+                    onUpdateInput = { onAction(PrintAction.UpdateCopiesInput(it)) }
+                )
+                PrintNegativeRow(
+                    isNegative = uiState.isNegative,
+                    enabled = !uiState.isBusy,
+                    onToggle = { onAction(PrintAction.ToggleNegative(it)) }
+                )
+            }
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.align(Alignment.BottomCenter)
             )
         }
         PrintActionButtons(uiState = uiState, onAction = onAction)

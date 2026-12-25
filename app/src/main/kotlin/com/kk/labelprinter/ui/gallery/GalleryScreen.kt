@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -43,7 +44,6 @@ import com.kk.labelprinter.data.templates.SavedTemplate
 import com.kk.labelprinter.engine.model.FontFamilyId
 import com.kk.labelprinter.engine.model.OffsetPx
 import com.kk.labelprinter.protocol.LabelSpec
-import com.kk.labelprinter.ui.theme.EditorPalette
 import com.kk.labelprinter.ui.theme.KKLabelPrinterTheme
 import com.kk.labelprinter.ui.theme.SeniorUiMetrics
 
@@ -185,28 +185,12 @@ private fun DeleteTemplateConfirmationDialog(onConfirm: () -> Unit, onDismiss: (
         text = {
             Text(text = stringResource(R.string.gallery_delete_message), style = MaterialTheme.typography.bodyLarge)
         },
-        confirmButton = {
-            Button(
-                onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = EditorPalette.DestructiveRed,
-                    contentColor = EditorPalette.OnDestructiveRed
-                ),
-                modifier = Modifier
-                    .heightIn(min = SeniorUiMetrics.MinIconTouchTarget)
-                    .testTag("btn_confirm_delete")
-            ) {
-                Text(
-                    text = stringResource(R.string.action_delete),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        },
+        confirmButton = { DeleteConfirmButton(onConfirm = onConfirm) },
         dismissButton = {
             OutlinedButton(
                 onClick = onDismiss,
                 modifier = Modifier
+                    .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
                     .heightIn(min = SeniorUiMetrics.MinIconTouchTarget)
                     .testTag("btn_cancel_delete")
             ) {
@@ -218,6 +202,27 @@ private fun DeleteTemplateConfirmationDialog(onConfirm: () -> Unit, onDismiss: (
             }
         }
     )
+}
+
+@Composable
+private fun DeleteConfirmButton(onConfirm: () -> Unit) {
+    Button(
+        onClick = onConfirm,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.error,
+            contentColor = MaterialTheme.colorScheme.onError
+        ),
+        modifier = Modifier
+            .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
+            .heightIn(min = SeniorUiMetrics.MinIconTouchTarget)
+            .testTag("btn_confirm_delete")
+    ) {
+        Text(
+            text = stringResource(R.string.action_delete),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

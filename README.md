@@ -93,10 +93,17 @@ Po zrealizowaniu checkpointów projektu (gdy istnieje już `./gradlew`):
 
 ### 2. Zbudowanie pliku instalacyjnego `.apk`
 ```bash
+# Wariant deweloperski (debug):
 ./gradlew :app:assembleDebug
+
+# Wariant dystrybucyjny (podpisany release dla telefonów domowników):
+./gradlew :app:assembleRelease
 ```
-Gotowy plik pojawi się w:
-`app/build/outputs/apk/debug/app-debug.apk`
+Gotowe pliki pojawią się w:
+- `app/build/outputs/apk/debug/app-debug.apk`
+- `app/build/outputs/apk/release/app-release.apk`
+
+> **Podpis wariantu `release` (ostrzeżenie bezpieczeństwa):** Konfiguracja `signingConfigs.release` w [app/build.gradle.kts](./app/build.gradle.kts) odczytuje klucz kolejno ze zmiennych środowiskowych (`KK_RELEASE_STORE_FILE`, `KK_RELEASE_STORE_PASSWORD`, `KK_RELEASE_KEY_ALIAS`, `KK_RELEASE_KEY_PASSWORD`), z lokalnego pliku `keystore.properties` (ignorowanego przez Git), a w razie ich braku używa lokalnego klucza dystrybucyjnego lub klucza `debug` jako fallbacku, aby `app-release.apk` był zawsze instalowalny. **Przed ewentualną publikacją poza domem (np. Google Play) wygeneruj własny prywatny klucz i nie używaj domyślnych haseł ani klucza `debug`.**
 
 ### 3. Instalacja na telefonie z Androidem i podgląd na żywo
 1. Na telefonie włącz **Opcje programisty -> Debugowanie USB** i podepnij go kablem USB do komputera.

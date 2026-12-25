@@ -1,5 +1,7 @@
 package com.kk.labelprinter.ui.print
 
+import android.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
 import com.kk.labelprinter.data.settings.AppSettingsRepository
 import com.kk.labelprinter.data.templates.GalleryTemplateItem
 import com.kk.labelprinter.data.templates.SavedTemplate
@@ -178,6 +180,63 @@ class PrintViewModelTest {
         assertTrue(templateRepo.savedDrafts.isEmpty())
         assertFalse(viewModel.uiState.value.showTemplateSaved)
     }
+
+    @Test
+    fun `given 50mm negative label on B1 Pro 300 dpi then preview clips outer 12px margins`() =
+        runTest(testDispatcher) {
+            val draft = LabelDraft.fromSettings(LabelSpec.RECT_50X30.id, AppSettings())
+                .copy(text = "Dżem", isNegative = true)
+            val sessionState = MutableStateFlow(
+                EditorUiState(
+                    settings = AppSettings(),
+                    printerModel = PrinterModel.NIIMBOT_B1_PRO,
+                    draft = draft
+                )
+            )
+            val viewModel = createViewModel(sessionState = sessionState)
+            advanceUntilIdle()
+
+            val preview = viewModel.uiState.value.preview!!
+            assertEquals(591, preview.widthPx)
+            assertEquals(354, preview.heightPx)
+            val bitmap = preview.bitmap.asAndroidBitmap()
+            val midY = preview.heightPx / 2
+            // 50 mm at 300 DPI = 591 px; B1 Pro printhead = 567 px -> 12 px unprintable on each side.
+            for (x in 0 until 12) {
+                assertEquals("Left unprintable margin x=$x should be white", Color.WHITE, bitmap.getPixel(x, midY))
+            }
+            for (x in 579 until 591) {
+                assertEquals("Right unprintable margin x=$x should be white", Color.WHITE, bitmap.getPixel(x, midY))
+            }
+            assertEquals(Color.BLACK, bitmap.getPixel(12, midY))
+            assertEquals(Color.BLACK, bitmap.getPixel(578, midY))
+        }
+
+    @Test
+    fun `given 50mm round negative label on B1 Pro 300 dpi then preview keeps circle and clips edges`() =
+        runTest(testDispatcher) {
+            val draft = LabelDraft.fromSettings(LabelSpec.ROUND_50.id, AppSettings())
+                .copy(text = "", isNegative = true)
+            val sessionState = MutableStateFlow(
+                EditorUiState(
+                    settings = AppSettings(),
+                    printerModel = PrinterModel.NIIMBOT_B1_PRO,
+                    draft = draft
+                )
+            )
+            val viewModel = createViewModel(sessionState = sessionState)
+            advanceUntilIdle()
+
+            val preview = viewModel.uiState.value.preview!!
+            assertEquals(591, preview.widthPx)
+            assertEquals(591, preview.heightPx)
+            val bitmap = preview.bitmap.asAndroidBitmap()
+            val midY = preview.heightPx / 2
+            assertEquals(Color.WHITE, bitmap.getPixel(11, midY))
+            assertEquals(Color.BLACK, bitmap.getPixel(12, midY))
+            assertEquals(Color.BLACK, bitmap.getPixel(578, midY))
+            assertEquals(Color.WHITE, bitmap.getPixel(579, midY))
+        }
 
     private fun createViewModel(
         settingsRepository: AppSettingsRepository = FakePrintSettingsRepository(AppSettings()),

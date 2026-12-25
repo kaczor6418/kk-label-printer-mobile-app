@@ -23,7 +23,11 @@ import com.kk.labelprinter.ui.editor.FileDraftImageStorage
 import java.io.File
 
 /** Application-scoped dependency container surviving Activity locale recreations. */
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+    connectionManagerOverride: PrinterConnectionManager? = null,
+    bluetoothStateObserverOverride: BluetoothStateObserver? = null
+) {
     private val appContext: Context = context.applicationContext
 
     val settingsRepository: AppSettingsRepository by lazy {
@@ -39,14 +43,14 @@ class AppContainer(context: Context) {
     }
 
     val printerConnectionManager: PrinterConnectionManager by lazy {
-        PrinterConnectionManager(
+        connectionManagerOverride ?: PrinterConnectionManager(
             transportFactory = AndroidPrinterTransportFactory(appContext, usbGateway),
             deviceDiscovery = AndroidPrinterDiscovery(appContext, usbGateway)
         )
     }
 
     val bluetoothStateObserver: BluetoothStateObserver by lazy {
-        AndroidBluetoothStateObserver(appContext)
+        bluetoothStateObserverOverride ?: AndroidBluetoothStateObserver(appContext)
     }
 
     val labelBitmapRenderer: LabelBitmapRenderer by lazy {

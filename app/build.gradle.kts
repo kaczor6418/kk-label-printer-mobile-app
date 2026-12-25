@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -22,9 +23,45 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            val keystorePropsFile = rootProject.file("keystore.properties")
+            val keystoreProps = Properties().apply {
+                if (keystorePropsFile.isFile) {
+                    keystorePropsFile.inputStream().use(::load)
+                }
+            }
+            val envStoreFile = System.getenv("KK_RELEASE_STORE_FILE")?.takeIf(String::isNotBlank)
+            val propStoreFile = keystoreProps.getProperty("storeFile")?.takeIf(String::isNotBlank)
+            val resolvedStorePath = envStoreFile ?: propStoreFile
+            val resolvedStoreFile = resolvedStorePath?.let { rootProject.file(it) }?.takeIf { it.isFile }
+                ?: file("kk-release.keystore").takeIf { it.isFile }
+
+            if (resolvedStoreFile != null) {
+                storeFile = resolvedStoreFile
+                storePassword = System.getenv("KK_RELEASE_STORE_PASSWORD")
+                    ?: keystoreProps.getProperty("storePassword")
+                    ?: "kklabelprinter-local"
+                keyAlias = System.getenv("KK_RELEASE_KEY_ALIAS")
+                    ?: keystoreProps.getProperty("keyAlias")
+                    ?: "kklabelprinter"
+                keyPassword = System.getenv("KK_RELEASE_KEY_PASSWORD")
+                    ?: keystoreProps.getProperty("keyPassword")
+                    ?: "kklabelprinter-local"
+            } else {
+                logger.warn(
+                    "KK Label Printer: keystore.properties / KK_RELEASE_STORE_FILE not found; " +
+                        "falling back to debug signing config for release APK."
+                )
+                initWith(signingConfigs.getByName("debug"))
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

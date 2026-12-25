@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -67,6 +68,7 @@ internal fun IconPickerPanel(
                         onClick = { onAction(EditorAction.SelectIconCategory(category)) },
                         label = { Text(stringResource(category.labelResId)) },
                         modifier = Modifier
+                            .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
                             .heightIn(min = SeniorUiMetrics.MinIconTouchTarget)
                             .testTag("icon_category_${category.id}")
                     )
