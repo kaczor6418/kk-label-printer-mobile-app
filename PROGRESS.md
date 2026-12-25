@@ -5,18 +5,18 @@
 ## Bieżący Stan Projektu
 
 - **Branch:** `master`
-- **Current Checkpoint:** `CP-02`
-- **Status:** `PENDING` (gotowy do rozpoczęcia implementacji `CP-02`)
-- **Last Completed Checkpoint:** `CP-01` (szkielet wielomodułowy Gradle + ktlint + detekt + Android Lint + smoke testy)
+- **Current Checkpoint:** `CP-03`
+- **Status:** `PENDING` (gotowy do rozpoczęcia implementacji `CP-03`)
+- **Last Completed Checkpoint:** `CP-02` (koder/dekoder pakietów binarnych Niimbot, XOR CRC, `Connect 0xC1`, `Heartbeat 0xDC`, `PrinterInfo 0x40`, `RfidInfo 0x1A` + katalog SKU -> `LabelSpec`)
 
 ## Active Session Handoff (Notatki dla kolejnej sesji agenta)
 
 - **Co jest gotowe:**
-  - Szkielet wielomodułowy Gradle (`8.11.1`) z `settings.gradle.kts` (`:niimbot-protocol`, `:label-engine`, `:app`) i `gradle/libs.versions.toml` (Kotlin `2.0.21`, AGP `8.7.3`, KSP `2.0.21-1.0.28`, Compose BOM `2024.10.01`).
-  - Statyczna analiza `ktlint` (`.editorconfig`), `detekt` (`config/detekt/detekt.yml`) oraz `Android Lint` skonfigurowane we wszystkich modułach, wraz z testami dymnymi w `:niimbot-protocol`, `:label-engine` oraz `:app` (Robolectric Compose) i przejściem `./scripts/verify-checkpoint.sh`.
-- **Następny dokładny krok (`CP-02`):**
-  1. Wczytaj skille `tdd-checkpoint-workflow`, `niimbot-protocol-port` oraz `clean-code-and-review`, a w `APPLICATION_DESCRIPTION.md` sekcję 3.1–3.3.
-  2. Rozpocznij od testów **RED** w `:niimbot-protocol/src/test/`: ramkowanie `0x55 0x55 .. 0xAA 0xAA`, XOR checksum, koder/dekoder pakietów, `Connect (0xC1)`, `Heartbeat (0xDC)`, `PrinterInfo (0x40)`, `RfidInfo (0x1A)` i mapowanie SKU -> `LabelSpec`.
+  - `CP-01`: Szkielet wielomodułowy Gradle (`8.11.1`) z `:niimbot-protocol`, `:label-engine`, `:app`, `ktlint`, `detekt`, `Android Lint` i smoke testami.
+  - `CP-02`: W `:niimbot-protocol` dodano stałe protokołu (`ProtocolConstants`, `RequestCode`, `ResponseCode`, `PrinterInfoType`, `LabelPaperType`), ramkowanie i sumę XOR (`NiimbotPacket`), strumieniowy dekoder (`PacketStreamParser`), profile modeli `NIIMBOT_B1`/`NIIMBOT_B1_PRO` + `PrinterModelDetector` (4096/4097), katalog 11 rozmiarów `LabelSpec` + `LabelShape`, buildery `ProtocolCommands` (`Connect 0xC1` z prefiksem `0x03`, `Heartbeat 0xDC`, `GetPrinterInfo 0x40`, `RfidInfo 0x1A`), parsery `ProtocolResponses` (`0xC2`, `0xDD` 10/13/19/20 B, `0x48..0x4B`, `0x1B`) oraz `RfidLabelCatalog` (`RfidDetectionResult`), z pokryciem w 4 klasach testów i zielonym `./scripts/verify-checkpoint.sh`.
+- **Następny dokładny krok (`CP-03`):**
+  1. Wczytaj skille `tdd-checkpoint-workflow`, `niimbot-protocol-port` (wraz z `references/protocol-packets.md`) oraz `clean-code-and-review`, a w `APPLICATION_DESCRIPTION.md` sekcję 3.1 i 3.3–3.4.
+  2. Rozpocznij od testów **RED** w `:niimbot-protocol/src/test/`: `PrinterTransport` + `FakePrinterTransport`, `PrintBitmap1Bit`, kodowanie wierszy `0x84` / `0x83` / `0x85` z kompresją `repeatCount` i `[countL, countM, countR]`, oraz `B1PrintTask` (203 DPI, 384 px) i `B1ProPrintTask` (300 DPI, 567 px) z obsługą kopii, gęstości i anulowania (`0xDA`).
   3. Zaimplementuj minimalny kod (**GREEN**), zrefaktoryzuj i zweryfikuj przez `./scripts/verify-checkpoint.sh --fast :niimbot-protocol` oraz pełne `./scripts/verify-checkpoint.sh`.
 
 ---
@@ -25,7 +25,7 @@
 
 - [x] **CP-01** — Inicjalizacja projektu wielomodułowego Gradle (`:niimbot-protocol`, `:label-engine`, `:app`), Version Catalog, Detekt, ktlint, Android Lint.
   - *Wymagane skille:* `tdd-checkpoint-workflow`, `android-build-and-qa`
-- [ ] **CP-02** — Port `niimbluelib` cz. 1 (`:niimbot-protocol`): ramki `0x55 0x55 .. 0xAA 0xAA`, XOR checksum, koder/dekoder pakietów, `Connect (0xC1)`, `Heartbeat (0xDC)`, `PrinterInfo (0x40)`, `RfidInfo (0x1A)` + katalog SKU -> `LabelSpec`.
+- [x] **CP-02** — Port `niimbluelib` cz. 1 (`:niimbot-protocol`): ramki `0x55 0x55 .. 0xAA 0xAA`, XOR checksum, koder/dekoder pakietów, `Connect (0xC1)`, `Heartbeat (0xDC)`, `PrinterInfo (0x40)`, `RfidInfo (0x1A)` + katalog SKU -> `LabelSpec`.
   - *Wymagane skille:* `tdd-checkpoint-workflow`, `niimbot-protocol-port`
 - [ ] **CP-03** — Port `niimbluelib` cz. 2 (`:niimbot-protocol`): kodowanie wierszy `0x84` / `0x83` / `0x85`, `B1PrintTask` (203 DPI, 384 px) oraz `B1ProPrintTask` (300 DPI, 567 px), obsługa kopii, gęstości i anulowania + `FakePrinterTransport`.
   - *Wymagane skille:* `tdd-checkpoint-workflow`, `niimbot-protocol-port`
