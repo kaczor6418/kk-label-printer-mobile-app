@@ -27,7 +27,11 @@ object ProtocolConstants {
 
     const val CONNECT_PAYLOAD_BYTE: Byte = 0x01
     const val HEARTBEAT_PAYLOAD_BYTE: Byte = 0x01
+    const val HEARTBEAT_V3_PAYLOAD_BYTE: Byte = 0x04
+    const val PRINTER_STATUS_PAYLOAD_BYTE: Byte = 0x01
     const val RFID_REQUEST_PAYLOAD_BYTE: Byte = 0x01
+    const val CONNECT_EXTENDED_PROTOCOL_MIN_CODE: Int = 2
+    const val POST_CONNECT_INIT_TIMEOUT_MS: Long = 500L
 }
 
 /** Command codes sent from host to Niimbot printer (`niimbluelib`). */
@@ -43,6 +47,7 @@ object RequestCode {
     const val PRINT_BITMAP_ROW_INDEXED: Byte = 0x83.toByte()
     const val PRINT_EMPTY_ROW: Byte = 0x84.toByte()
     const val PRINT_BITMAP_ROW: Byte = 0x85.toByte()
+    const val PRINTER_STATUS_DATA: Byte = 0xA5.toByte()
     const val CONNECT: Byte = 0xC1.toByte()
     const val PRINT_CLEAR: Byte = 0xDA.toByte()
     const val PRINT_STATUS: Byte = 0xDB.toByte()
@@ -60,9 +65,11 @@ object ResponseCode {
     const val SET_DENSITY_ACK: Byte = 0x31
     const val SET_LABEL_TYPE_ACK: Byte = 0x33
     const val GET_INFO_BASE: Byte = 0x40
+    const val PRINT_STATUS_ALT: Byte = 0xAA.toByte()
+    const val PRINTER_STATUS_DATA_ACK: Byte = 0xB5.toByte()
     const val CONNECT_ACK: Byte = 0xC2.toByte()
     const val PRINT_CLEAR_ACK: Byte = 0xD0.toByte()
-    const val PRINT_STATUS_ALT: Byte = 0xAA.toByte()
+    const val HEARTBEAT_V3_ACK: Byte = 0xD9.toByte()
     const val PRINT_STATUS: Byte = 0xDB.toByte()
     const val HEARTBEAT: Byte = 0xDD.toByte()
     const val PAGE_END_ACK: Byte = 0xE4.toByte()

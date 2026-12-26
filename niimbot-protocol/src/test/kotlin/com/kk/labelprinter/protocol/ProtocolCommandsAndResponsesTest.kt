@@ -5,7 +5,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProtocolCommandsAndResponsesTest {
@@ -31,13 +30,28 @@ class ProtocolCommandsAndResponsesTest {
     }
 
     @Test
-    fun `given connect response packet when parsed then reflects connection flag`() {
-        val connectedPacket = NiimbotPacket(ResponseCode.CONNECT_ACK, byteArrayOf(0x01))
+    fun `given connect response packet when parsed then accepts v0 v1 and v3 status codes and rejects zero`() {
+        val connectedV0 = NiimbotPacket(ResponseCode.CONNECT_ACK, byteArrayOf(0x01))
+        val connectedNew = NiimbotPacket(ResponseCode.CONNECT_ACK, byteArrayOf(0x02))
+        val connectedV3 = NiimbotPacket(ResponseCode.CONNECT_ACK, byteArrayOf(0x03))
         val rejectedPacket = NiimbotPacket(ResponseCode.CONNECT_ACK, byteArrayOf(0x00))
+        val emptyPacket = NiimbotPacket(ResponseCode.CONNECT_ACK, ByteArray(0))
         val wrongCommand = NiimbotPacket(ResponseCode.HEARTBEAT, byteArrayOf(0x01))
 
-        assertTrue(ProtocolResponses.parseConnect(connectedPacket)?.connected == true)
+        assertEquals(
+            ConnectResponse(connected = true, protocolVersionCode = 1),
+            ProtocolResponses.parseConnect(connectedV0)
+        )
+        assertEquals(
+            ConnectResponse(connected = true, protocolVersionCode = 2),
+            ProtocolResponses.parseConnect(connectedNew)
+        )
+        assertEquals(
+            ConnectResponse(connected = true, protocolVersionCode = 3),
+            ProtocolResponses.parseConnect(connectedV3)
+        )
         assertFalse(ProtocolResponses.parseConnect(rejectedPacket)?.connected == true)
+        assertFalse(ProtocolResponses.parseConnect(emptyPacket)?.connected == true)
         assertNull(ProtocolResponses.parseConnect(wrongCommand))
     }
 

@@ -16,9 +16,14 @@ object ProtocolCommands {
         return prefixed
     }
 
-    fun heartbeatPacket(): NiimbotPacket = NiimbotPacket(
+    fun heartbeatPacket(payloadByte: Byte = ProtocolConstants.HEARTBEAT_PAYLOAD_BYTE): NiimbotPacket = NiimbotPacket(
         command = RequestCode.HEARTBEAT,
-        data = byteArrayOf(ProtocolConstants.HEARTBEAT_PAYLOAD_BYTE)
+        data = byteArrayOf(payloadByte)
+    )
+
+    fun printerStatusDataPacket(): NiimbotPacket = NiimbotPacket(
+        command = RequestCode.PRINTER_STATUS_DATA,
+        data = byteArrayOf(ProtocolConstants.PRINTER_STATUS_PAYLOAD_BYTE)
     )
 
     fun getPrinterInfoPacket(infoType: PrinterInfoType): NiimbotPacket = NiimbotPacket(

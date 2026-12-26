@@ -1,7 +1,10 @@
 package com.kk.labelprinter.protocol
 
-/** Parsed acknowledgement for `Connect (0xC1 -> 0xC2)`. */
-data class ConnectResponse(val connected: Boolean)
+/** Parsed acknowledgement for `Connect (0xC1 -> 0xC2)` with protocol version code (`0x01`/`0x02`/`0x03`). */
+data class ConnectResponse(
+    val connected: Boolean,
+    val protocolVersionCode: Int = 0
+)
 
 /**
  * Parsed telemetry from `Heartbeat (0xDC -> 0xDD)`.
@@ -78,7 +81,7 @@ data class RfidTagInfo(
 
 /** Parsers for CP-02 Niimbot printer response packets. */
 object ProtocolResponses {
-    private const val CONNECT_OK_BYTE: Byte = 0x01
+    private const val CONNECT_REJECTED_CODE: Int = 0
     private const val RFID_UUID_LENGTH_BYTES: Int = 8
     private const val RFID_COUNT_FIELD_BYTES: Int = 2
     private const val RFID_PAPER_TYPE_BYTES: Int = 1
@@ -111,8 +114,10 @@ object ProtocolResponses {
 
     fun parseConnect(packet: NiimbotPacket): ConnectResponse? {
         if (packet.command != ResponseCode.CONNECT_ACK) return null
-        val isConnected = packet.data.isNotEmpty() && packet.data[0] == CONNECT_OK_BYTE
-        return ConnectResponse(connected = isConnected)
+        val statusCode = packet.data.firstOrNull()?.let { it.toInt() and ProtocolConstants.UNSIGNED_BYTE_MASK }
+            ?: CONNECT_REJECTED_CODE
+        // Niimbot B1 / B1 Pro return 0x01 (v0), 0x02 (ConnectedNew), or 0x03 (ConnectedV3); 0x00 means rejected.
+        return ConnectResponse(connected = statusCode != CONNECT_REJECTED_CODE, protocolVersionCode = statusCode)
     }
 
     fun parseHeartbeat(packet: NiimbotPacket): HeartbeatInfo? {

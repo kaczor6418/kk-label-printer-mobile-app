@@ -53,7 +53,10 @@ class PrinterHandshakeRunner(
     suspend fun performHandshake(transport: PrinterTransport, deviceName: String): HandshakeResult = coroutineScope {
         val session = startHandshakeSession(transport)
         try {
-            awaitConnectAck(transport, session)
+            val connectAck = awaitConnectAck(transport, session)
+            if (connectAck.protocolVersionCode >= ProtocolConstants.CONNECT_EXTENDED_PROTOCOL_MIN_CODE) {
+                runExtendedPostConnectInit(transport, session)
+            }
             val model = identifyPrinterModel(transport, session, deviceName)
             val rfidResult = readRfidWithRetry(transport, session)
             HandshakeResult(model = model, rfidResult = rfidResult)
@@ -62,12 +65,34 @@ class PrinterHandshakeRunner(
         }
     }
 
-    private suspend fun awaitConnectAck(transport: PrinterTransport, session: PacketSession) {
+    private suspend fun awaitConnectAck(
+        transport: PrinterTransport,
+        session: PacketSession
+    ): com.kk.labelprinter.protocol.ConnectResponse {
         transport.write(ProtocolCommands.connectFrameWithWakePrefix(), withResponse = true)
         val connectAck = session.awaitResponse(timing.connectTimeoutMs, ProtocolResponses::parseConnect)
             ?: throw PrinterTransportException.Timeout("Connect(0xC1)", timing.connectTimeoutMs)
         if (!connectAck.connected) {
             throw PrinterTransportException.IoFailure("Printer rejected Connect(0xC1) handshake.")
+        }
+        return connectAck
+    }
+
+    private suspend fun runExtendedPostConnectInit(transport: PrinterTransport, session: PacketSession) {
+        // WORKAROUND(Niimbot B1/B1 Pro ConnectedV3): Modern B1 firmware expects a status/heartbeat probe
+        // after 0xC2 (0x02/0x03) before accepting print jobs; best-effort with short timeout.
+        transport.write(ProtocolCommands.printerStatusDataPacket().toBytes(), withResponse = true)
+        session.awaitResponse(ProtocolConstants.POST_CONNECT_INIT_TIMEOUT_MS) { packet ->
+            packet.takeIf { it.command == ResponseCode.PRINTER_STATUS_DATA_ACK }
+        }
+        transport.write(
+            ProtocolCommands.heartbeatPacket(ProtocolConstants.HEARTBEAT_V3_PAYLOAD_BYTE).toBytes(),
+            withResponse = true
+        )
+        session.awaitResponse(ProtocolConstants.POST_CONNECT_INIT_TIMEOUT_MS) { packet ->
+            packet.takeIf {
+                it.command == ResponseCode.HEARTBEAT_V3_ACK || it.command == ResponseCode.HEARTBEAT
+            }
         }
     }
 
