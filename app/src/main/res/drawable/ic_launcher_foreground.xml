@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle shadow under printer body -->
+    <path
+        android:fillColor="#28000000"
+        android:pathData="M29,51h50c4.4,0 8,3.6 8,8v18c0,4.4 -3.6,8 -8,8H29c-4.4,0 -8,-3.6 -8,-8V59C21,54.6 24.6,51 29,51z" />
+    <!-- Label paper emerging from top slot -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M35,23h38c2.2,0 4,1.8 4,4v25H31V27C31,24.8 32.8,23 35,23z" />
+    <!-- Text lines & small leaf motif on the printed label -->
+    <path
+        android:fillColor="#FF1565C0"
+        android:pathData="M39,30h30c1.1,0 2,0.9 2,2s-0.9,2 -2,2H39c-1.1,0 -2,-0.9 -2,-2S37.9,30 39,30z" />
+    <path
+        android:fillColor="#FF546E7A"
+        android:pathData="M43,38h22c0.8,0 1.5,0.7 1.5,1.5S65.8,41 65,41H43c-0.8,0 -1.5,-0.7 -1.5,-1.5S42.2,38 43,38z" />
+    <!-- Compact thermal printer body -->
+    <path
+        android:fillColor="#FFF1F5FB"
+        android:pathData="M29,48h50c4.4,0 8,3.6 8,8v18c0,4.4 -3.6,8 -8,8H29c-4.4,0 -8,-3.6 -8,-8V56C21,51.6 24.6,48 29,48z" />
+    <!-- Top slot bar -->
+    <path
+        android:fillColor="#FF0D3B78"
+        android:pathData="M30,48h48v4H30z" />
+    <!-- Front accent stripe & status LED -->
+    <path
+        android:fillColor="#FFD7E3F7"
+        android:pathData="M27,63h54c1.1,0 2,0.9 2,2v8c0,2.2 -1.8,4 -4,4H29c-2.2,0 -4,-1.8 -4,-4v-8C25,63.9 25.9,63 27,63z" />
+    <path
+        android:fillColor="#FF2E7D32"
+        android:pathData="M73,56.5m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+    <path
+        android:fillColor="#FF1565C0"
+        android:pathData="M34,69h24c1.1,0 2,0.9 2,2s-0.9,2 -2,2H34c-1.1,0 -2,-0.9 -2,-2S32.9,69 34,69z" />
+</vector>
