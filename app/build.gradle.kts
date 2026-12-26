@@ -17,8 +17,8 @@ android {
         applicationId = "com.kk.labelprinter"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = System.getenv("KK_VERSION_CODE")?.toIntOrNull() ?: 1
+        versionName = System.getenv("KK_VERSION_NAME")?.takeIf(String::isNotBlank) ?: "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -48,6 +48,11 @@ android {
                 keyPassword = System.getenv("KK_RELEASE_KEY_PASSWORD")
                     ?: keystoreProps.getProperty("keyPassword")
                     ?: "kklabelprinter-local"
+            } else if (System.getenv("KK_REQUIRE_RELEASE_SIGNING") == "true") {
+                throw GradleException(
+                    "Release signing is required (KK_REQUIRE_RELEASE_SIGNING=true), " +
+                        "but KK_RELEASE_STORE_FILE / keystore.properties was not found."
+                )
             } else {
                 logger.warn(
                     "KK Label Printer: keystore.properties / KK_RELEASE_STORE_FILE not found; " +

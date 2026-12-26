@@ -14,6 +14,7 @@ Designed primarily for **labeling homemade preserves and freezer food**. It comb
 - [Requirements & Environment Setup](#requirements--environment-setup)
 - [Building, Testing & Installation](#building-testing--installation)
 - [Virtual Printer Mode (Debug Demo)](#virtual-printer-mode-debug-demo)
+- [Google Play Store CI/CD Pipeline](#google-play-store-cicd-pipeline)
 - [Available Scripts](#available-scripts)
 - [Credits & Open Source Acknowledgments](#credits--open-source-acknowledgments)
 
@@ -171,6 +172,35 @@ adb shell am start -n com.kk.labelprinter/.MainActivity --ez demo_printer true
 ```
 
 *(The virtual printer lives exclusively in `app/src/debug/` and is never bundled into `release` APKs.)*
+
+---
+
+## Google Play Store CI/CD Pipeline
+
+The repository includes two GitHub Actions workflows:
+- [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) — runs `ktlintCheck`, `detekt`, unit/UI tests, `lintDebug`, and `assembleDebug` on every push and pull request to `master`.
+- [`.github/workflows/release-play-store.yml`](./.github/workflows/release-play-store.yml) — runs the full quality gate, builds a signed **Android App Bundle (`.aab`)**, uploads it to **Google Play Console** (`internal` / `alpha` / `beta` / `production`), and creates a GitHub Release on `v*.*.*` tags (or manual `workflow_dispatch`).
+
+### One-Time Setup Before First Automated Release
+
+1. **Generate a private Upload Keystore** (keep it safe and never commit it to Git):
+   ```bash
+   keytool -genkeypair -v -keystore etykier-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias etykier-upload
+   base64 -w 0 etykier-upload.jks > etykier-upload.jks.b64
+   ```
+2. **Create the app in Google Play Console** (`com.kk.labelprinter`), enable **Play App Signing**, link [PRIVACY_POLICY.md](./PRIVACY_POLICY.md), and **manually upload your first signed `.aab`** once (`./gradlew :app:bundleRelease`) — Google Play API requires the first bundle to be uploaded manually before CI can publish subsequent releases.
+3. **Create a Google Cloud Service Account** with Play Console access (*Release to testing tracks* / *Manage production releases*) and download its JSON key.
+4. **Add GitHub Repository Secrets** (*Settings → Secrets and variables → Actions*):
+
+| Secret Name | Value |
+| :--- | :--- |
+| `PLAY_UPLOAD_KEYSTORE_BASE64` | Single-line base64 string from `etykier-upload.jks.b64` |
+| `PLAY_UPLOAD_STORE_PASSWORD` | Keystore password |
+| `PLAY_UPLOAD_KEY_ALIAS` | Key alias (e.g. `etykier-upload`) |
+| `PLAY_UPLOAD_KEY_PASSWORD` | Key password |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Full JSON content of the Google Play Service Account key |
+
+5. **Trigger a release:** push a tag (e.g. `git tag v1.0.0 && git push origin v1.0.0`) or run **Release to Google Play Store** manually from the GitHub **Actions** tab.
 
 ---
 
