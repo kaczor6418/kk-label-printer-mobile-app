@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">KK Label Printer</string>
+    <string name="app_name">Etykier</string>
 
     <!-- Navigation and common actions -->
     <string name="cd_back">Back</string>
@@ -104,6 +104,11 @@
     <string name="gallery_template_preview_cd">Template preview</string>
     <string name="gallery_untitled_template">Untitled label</string>
     <string name="gallery_mismatch_badge">Requires %1$s</string>
+    <string name="gallery_mismatch_section_title">Items not matching this label</string>
+    <string name="gallery_mismatch_section_subtitle">Templates designed for a different label size</string>
+    <string name="printer_disconnected_dialog_title">Connection lost</string>
+    <string name="printer_disconnected_dialog_message">Connection to the printer was lost. After confirming, you will return to the home screen.</string>
+    <string name="action_ok">OK</string>
     <string name="gallery_delete_title">Delete template</string>
     <string name="gallery_delete_message">Are you sure you want to delete this template? This action cannot be undone.</string>
 

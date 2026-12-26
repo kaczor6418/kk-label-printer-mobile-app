@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,7 +70,7 @@ internal fun FloatingEditorToolbar(
             .imePadding(),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 4.dp,
-        shadowElevation = 6.dp
+        shadowElevation = 10.dp
     ) {
         Row(
             modifier = Modifier
@@ -186,11 +186,11 @@ private fun ToolbarButtonFrame(
         onClick = onClick,
         modifier = modifier
             .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
-            .heightIn(min = SeniorUiMetrics.MinActionButtonHeight)
+            .height(72.dp)
             .testTag(spec.testTag),
         shape = RoundedCornerShape(16.dp),
-        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-        elevation = ButtonDefaults.filledTonalButtonElevation(defaultElevation = 1.dp),
+        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+        elevation = ButtonDefaults.filledTonalButtonElevation(defaultElevation = 4.dp, pressedElevation = 6.dp),
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = spec.colors.container,
             contentColor = spec.colors.content

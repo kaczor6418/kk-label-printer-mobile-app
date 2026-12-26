@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -217,30 +218,36 @@ private fun EmptyLabelWarningText() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PrintTopBar(onBack: () -> Unit) {
-    TopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        title = { Text(text = stringResource(R.string.title_print), style = MaterialTheme.typography.titleLarge) },
-        navigationIcon = {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .sizeIn(
-                        minWidth = SeniorUiMetrics.MinIconTouchTarget,
-                        minHeight = SeniorUiMetrics.MinIconTouchTarget
+    Surface(
+        shadowElevation = 6.dp,
+        tonalElevation = 3.dp,
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        TopAppBar(
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                navigationIconContentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            title = { Text(text = stringResource(R.string.title_print), style = MaterialTheme.typography.titleLarge) },
+            navigationIcon = {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier
+                        .sizeIn(
+                            minWidth = SeniorUiMetrics.MinIconTouchTarget,
+                            minHeight = SeniorUiMetrics.MinIconTouchTarget
+                        )
+                        .testTag("btn_back")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.cd_back)
                     )
-                    .testTag("btn_back")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_back)
-                )
+                }
             }
-        }
-    )
+        )
+    }
 }
 
 @Preview(showBackground = true, locale = "pl")

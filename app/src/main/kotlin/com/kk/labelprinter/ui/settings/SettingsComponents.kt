@@ -75,38 +75,26 @@ internal fun LanguageSelectorSection(selectedLanguage: AppLanguage, onSelectLang
 
 @Composable
 internal fun ThemeSelectorSection(selectedTheme: ThemeMode, onSelectTheme: (ThemeMode) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.settings_theme),
-            style = MaterialTheme.typography.titleMedium
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            LanguageChoiceButton(
-                label = stringResource(R.string.theme_light),
-                selected = selectedTheme == ThemeMode.LIGHT,
-                testTag = "btn_theme_light",
-                modifier = Modifier.weight(1f),
-                onClick = { onSelectTheme(ThemeMode.LIGHT) }
+    SettingsDropdownField(
+        label = stringResource(R.string.settings_theme),
+        selectedDisplayText = selectedTheme.localizedLabel(),
+        options = ThemeMode.entries.map { mode ->
+            DropdownOption(
+                value = mode,
+                label = mode.localizedLabel(),
+                testTag = "theme_option_${mode.name}"
             )
-            LanguageChoiceButton(
-                label = stringResource(R.string.theme_dark),
-                selected = selectedTheme == ThemeMode.DARK,
-                testTag = "btn_theme_dark",
-                modifier = Modifier.weight(1f),
-                onClick = { onSelectTheme(ThemeMode.DARK) }
-            )
-            LanguageChoiceButton(
-                label = stringResource(R.string.theme_system),
-                selected = selectedTheme == ThemeMode.SYSTEM,
-                testTag = "btn_theme_system",
-                modifier = Modifier.weight(1f),
-                onClick = { onSelectTheme(ThemeMode.SYSTEM) }
-            )
-        }
-    }
+        },
+        fieldTestTag = "select_theme_mode",
+        onOptionSelected = onSelectTheme
+    )
+}
+
+@Composable
+private fun ThemeMode.localizedLabel(): String = when (this) {
+    ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+    ThemeMode.DARK -> stringResource(R.string.theme_dark)
+    ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
 }
 
 @Composable

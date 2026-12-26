@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.navigation.compose.rememberNavController
@@ -47,10 +48,10 @@ class EditorSettingsNavigationTest {
         composeRule.onNodeWithTag("btn_open_settings").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("btn_close_settings").assertIsDisplayed()
 
-        composeRule.onNodeWithTag("checkbox_advanced_mode").performClick()
+        composeRule.onNodeWithTag("checkbox_advanced_mode").performScrollTo().performClick()
         composeRule.onNodeWithTag("input_default_font_size").performTextClearance()
         composeRule.onNodeWithTag("input_default_font_size").performTextInput("36")
-        composeRule.onNodeWithTag("select_default_font").performClick()
+        composeRule.onNodeWithTag("select_default_font").performScrollTo().performClick()
         composeRule.onNodeWithTag("font_option_${FontFamilyId.MERRIWEATHER.name}").performClick()
 
         composeRule.onNodeWithTag("btn_close_settings").performClick()

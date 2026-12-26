@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">KK Label Printer</string>
+    <string name="app_name">Etykier</string>
 
     <!-- Nawigacja i wspólne akcje -->
     <string name="cd_back">Wstecz</string>
@@ -104,6 +104,11 @@
     <string name="gallery_template_preview_cd">Podgląd szablonu</string>
     <string name="gallery_untitled_template">Etykieta bez tekstu</string>
     <string name="gallery_mismatch_badge">Wymaga %1$s</string>
+    <string name="gallery_mismatch_section_title">Elementy niepasujące do etykiety</string>
+    <string name="gallery_mismatch_section_subtitle">Szablony zaprojektowane pod inny rozmiar etykiety</string>
+    <string name="printer_disconnected_dialog_title">Zerwano połączenie</string>
+    <string name="printer_disconnected_dialog_message">Połączenie z drukarką zostało zerwane. Po potwierdzeniu wrócisz do ekranu głównego.</string>
+    <string name="action_ok">OK</string>
     <string name="gallery_delete_title">Usuń szablon</string>
     <string name="gallery_delete_message">Czy na pewno chcesz usunąć ten szablon? Tej operacji nie można cofnąć.</string>
 

@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -75,35 +76,41 @@ fun SettingsScreenContent(uiState: SettingsUiState, onAction: (SettingsAction) -
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SettingsTopBar(onClose: () -> Unit) {
-    CenterAlignedTopAppBar(
-        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        title = {
-            Text(
-                text = stringResource(R.string.title_settings),
-                style = MaterialTheme.typography.titleLarge
-            )
-        },
-        navigationIcon = {
-            IconButton(
-                onClick = onClose,
-                modifier = Modifier
-                    .sizeIn(
-                        minWidth = SeniorUiMetrics.MinIconTouchTarget,
-                        minHeight = SeniorUiMetrics.MinIconTouchTarget
-                    )
-                    .testTag("btn_close_settings")
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = stringResource(R.string.cd_close_settings)
+    Surface(
+        shadowElevation = 6.dp,
+        tonalElevation = 3.dp,
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        CenterAlignedTopAppBar(
+            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                navigationIconContentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            title = {
+                Text(
+                    text = stringResource(R.string.title_settings),
+                    style = MaterialTheme.typography.titleLarge
                 )
+            },
+            navigationIcon = {
+                IconButton(
+                    onClick = onClose,
+                    modifier = Modifier
+                        .sizeIn(
+                            minWidth = SeniorUiMetrics.MinIconTouchTarget,
+                            minHeight = SeniorUiMetrics.MinIconTouchTarget
+                        )
+                        .testTag("btn_close_settings")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.cd_close_settings)
+                    )
+                }
             }
-        }
-    )
+        )
+    }
 }
 
 @Composable

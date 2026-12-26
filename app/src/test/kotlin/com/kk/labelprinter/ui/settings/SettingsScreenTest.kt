@@ -61,9 +61,11 @@ class SettingsScreenTest {
             .assertHeightIsAtLeast(56.dp)
         composeRule.onNodeWithTag("btn_lang_pl").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_lang_en").assertIsDisplayed()
-        composeRule.onNodeWithTag("input_default_font_size").assertIsDisplayed()
-        composeRule.onNodeWithTag("select_default_font").assertIsDisplayed()
+        composeRule.onNodeWithTag("select_theme_mode").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("input_default_font_size").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("select_default_font").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("checkbox_advanced_mode")
+            .performScrollTo()
             .assertIsDisplayed()
             .assertIsOff()
 
@@ -93,7 +95,7 @@ class SettingsScreenTest {
             }
         }
 
-        composeRule.onNodeWithTag("checkbox_advanced_mode").performClick()
+        composeRule.onNodeWithTag("checkbox_advanced_mode").performScrollTo().performClick()
         composeRule.onNodeWithTag("checkbox_advanced_mode").assertIsOn()
 
         assertTrue(repository.current.advancedMode)
@@ -129,7 +131,7 @@ class SettingsScreenTest {
         composeRule.onNodeWithTag("input_default_font_size").performTextReplacement("99")
         assertEquals(28, repository.current.defaultFontSizePt)
 
-        composeRule.onNodeWithTag("select_default_font").performClick()
+        composeRule.onNodeWithTag("select_default_font").performScrollTo().performClick()
         composeRule.onNodeWithTag("font_option_${FontFamilyId.MERRIWEATHER.name}").performClick()
         assertEquals(FontFamilyId.MERRIWEATHER, repository.current.defaultFontFamily)
     }
@@ -214,8 +216,8 @@ class SettingsScreenTest {
 
         composeRule.onNodeWithText("Settings").assertIsDisplayed()
         composeRule.onNodeWithText("App language").assertIsDisplayed()
-        composeRule.onNodeWithText("Default font size").assertIsDisplayed()
-        composeRule.onNodeWithText("Advanced mode").assertIsDisplayed()
+        composeRule.onNodeWithText("Default font size").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Advanced mode").performScrollTo().assertIsDisplayed()
     }
 }
 

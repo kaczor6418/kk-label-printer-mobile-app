@@ -8,9 +8,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.kk.labelprinter.data.settings.AppSettingsRepository
 import com.kk.labelprinter.data.templates.GalleryTemplateItem
 import com.kk.labelprinter.data.templates.SavedTemplate
 import com.kk.labelprinter.data.templates.SavedTemplateRepository
+import com.kk.labelprinter.engine.date.DateFormatter
+import com.kk.labelprinter.engine.model.AppSettings
 import com.kk.labelprinter.engine.model.LabelDraft
 import com.kk.labelprinter.protocol.PrinterModel
 import com.kk.labelprinter.render.DownsampledImageDecoder
@@ -19,6 +22,7 @@ import com.kk.labelprinter.render.PrintBitmapConverter
 import com.kk.labelprinter.transport.PrinterConnectionState
 import com.kk.labelprinter.ui.editor.RenderedLabelPreview
 import java.io.IOException
+import java.time.LocalDate
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
@@ -30,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -37,7 +42,9 @@ import kotlinx.coroutines.withContext
 /** Execution configuration for [GalleryViewModel], injectable for deterministic unit tests. */
 data class GalleryViewModelConfig(
     val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    val computeDispatcher: CoroutineDispatcher = Dispatchers.Default
+    val computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    val settingsRepository: AppSettingsRepository? = null,
+    val currentDateProvider: () -> LocalDate = LocalDate::now
 )
 
 /** Manages saved template list ordering (matching first, mismatched greyed last), previews, and delete/edit/print. */
@@ -191,7 +198,7 @@ class GalleryViewModel(
         if (navigationJob?.isActive == true) return
         navigationJob = viewModelScope.launch {
             val draft = templateRepository.createEditableDraft(templateId) ?: return@launch
-            onLoadDraft(draft)
+            onLoadDraft(refreshDraftDateIfEnabled(draft, config))
             onReady(draft.labelSpecId)
         }
     }
@@ -200,7 +207,7 @@ class GalleryViewModel(
         if (navigationJob?.isActive == true) return
         navigationJob = viewModelScope.launch {
             val template = templateRepository.getById(templateId) ?: return@launch
-            onLoadDraft(template.toLabelDraft())
+            onLoadDraft(refreshDraftDateIfEnabled(template.toLabelDraft(), config))
             onReady()
         }
     }
@@ -226,7 +233,8 @@ class GalleryViewModel(
         private val templateRepository: SavedTemplateRepository,
         private val renderer: LabelBitmapRenderer,
         private val connectionState: StateFlow<PrinterConnectionState>,
-        private val onLoadDraft: (LabelDraft) -> Unit
+        private val onLoadDraft: (LabelDraft) -> Unit,
+        private val settingsRepository: AppSettingsRepository? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T = GalleryViewModel(
@@ -234,7 +242,8 @@ class GalleryViewModel(
             templateRepository = templateRepository,
             renderer = renderer,
             connectionState = connectionState,
-            onLoadDraft = onLoadDraft
+            onLoadDraft = onLoadDraft,
+            config = GalleryViewModelConfig(settingsRepository = settingsRepository)
         ) as T
     }
 
@@ -246,6 +255,17 @@ class GalleryViewModel(
 }
 
 private const val MAX_GALLERY_THUMBNAIL_EDGE_PX: Int = 320
+
+private suspend fun refreshDraftDateIfEnabled(draft: LabelDraft, config: GalleryViewModelConfig): LabelDraft {
+    if (draft.formattedDate == null) return draft
+    val settings = config.settingsRepository?.settings?.first() ?: AppSettings()
+    val today = DateFormatter.format(
+        date = config.currentDateProvider(),
+        order = settings.dateOrder,
+        separator = settings.dateSeparator
+    )
+    return draft.copy(formattedDate = today)
+}
 
 private fun downscaleThumbnailIfNeeded(fullBitmap: Bitmap): Bitmap {
     val maxEdge = max(fullBitmap.width, fullBitmap.height)

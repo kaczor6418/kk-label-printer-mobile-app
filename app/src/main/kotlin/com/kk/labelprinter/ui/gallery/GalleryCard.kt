@@ -11,10 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -23,10 +24,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,18 +43,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.kk.labelprinter.R
 import com.kk.labelprinter.engine.catalog.LabelSpecCatalog
 import com.kk.labelprinter.protocol.LabelSpec
 import com.kk.labelprinter.ui.common.resolveLabelComposeShape
 import com.kk.labelprinter.ui.common.shortDimensionsLabel
 import com.kk.labelprinter.ui.editor.RenderedLabelPreview
-import com.kk.labelprinter.ui.theme.EditorPalette
 import com.kk.labelprinter.ui.theme.SeniorUiMetrics
 
-private const val MISMATCHED_CARD_ALPHA: Float = 0.45f
-private val MismatchedCardBorderGray: Color = Color(0xFF9E9E9E)
+private const val MISMATCHED_CARD_ALPHA: Float = 0.50f
 
 @Composable
 internal fun GalleryTemplateCard(
@@ -66,28 +64,27 @@ internal fun GalleryTemplateCard(
     val spec = remember(template.labelSpecId) {
         LabelSpecCatalog.findById(template.labelSpecId) ?: LabelSpec.RECT_50X30
     }
-    OutlinedCard(
+    ElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
             .alpha(if (item.isMatching) 1f else MISMATCHED_CARD_ALPHA)
             .testTag("gallery_card_${template.id}"),
-        shape = RoundedCornerShape(SeniorUiMetrics.CardCornerRadius),
-        colors = CardDefaults.outlinedCardColors(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.elevatedCardColors(
             containerColor = if (item.isMatching) {
-                MaterialTheme.colorScheme.surface
+                MaterialTheme.colorScheme.surfaceContainerLow
             } else {
                 MaterialTheme.colorScheme.surfaceVariant
             }
         ),
-        border = BorderStroke(
-            width = if (item.isMatching) 1.5.dp else 1.dp,
-            color = if (item.isMatching) MaterialTheme.colorScheme.outline else MismatchedCardBorderGray
+        elevation = CardDefaults.elevatedCardElevation(
+            defaultElevation = if (item.isMatching) 6.dp else 1.dp
         )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (!item.isMatching) {
@@ -127,8 +124,8 @@ private fun MismatchedSizeBadge(templateId: String, spec: LabelSpec) {
 private fun GalleryTemplatePreview(spec: LabelSpec, preview: RenderedLabelPreview?) {
     val aspectRatio = spec.widthMm.toFloat() / spec.heightMm.toFloat()
     Surface(
-        color = EditorPalette.WorkspaceBackground,
-        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(14.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         BoxWithConstraints(
@@ -145,7 +142,8 @@ private fun GalleryTemplatePreview(spec: LabelSpec, preview: RenderedLabelPrevie
                     .fillMaxWidth(),
                 shape = shape,
                 color = Color.White,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                shadowElevation = 3.dp,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 if (preview != null) {
                     Image(
@@ -184,11 +182,11 @@ private fun GalleryTemplateSummary(text: String, date: String?) {
     }
 }
 
-private data class GalleryButtonConfig(
-    val label: String,
+private data class GalleryIconActionSpec(
     val testTag: String,
     val enabled: Boolean,
-    val isDestructive: Boolean = false,
+    val containerColor: Color,
+    val contentColor: Color,
     val onClick: () -> Unit
 )
 
@@ -200,35 +198,32 @@ private fun GalleryCardActionsRow(
     onEditClick: () -> Unit,
     onPrintClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        GalleryOutlinedActionButton(
-            config = GalleryButtonConfig(
-                label = stringResource(R.string.action_delete),
-                testTag = "btn_gallery_delete_$templateId",
-                enabled = true,
-                isDestructive = true,
-                onClick = onDeleteClick
-            ),
-            modifier = Modifier.weight(1f)
-        ) {
-            Icon(imageVector = Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
+    val deleteSpec = GalleryIconActionSpec(
+        testTag = "btn_gallery_delete_$templateId",
+        enabled = true,
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        onClick = onDeleteClick
+    )
+    val editSpec = GalleryIconActionSpec(
+        testTag = "btn_gallery_edit_$templateId",
+        enabled = isMatching,
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        onClick = onEditClick
+    )
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        GalleryTonalIconAction(spec = deleteSpec, modifier = Modifier.weight(1f)) {
+            Icon(
+                Icons.Default.Delete,
+                contentDescription = stringResource(R.string.action_delete),
+                Modifier.size(24.dp)
+            )
         }
-        GalleryOutlinedActionButton(
-            config = GalleryButtonConfig(
-                label = stringResource(R.string.action_edit),
-                testTag = "btn_gallery_edit_$templateId",
-                enabled = isMatching,
-                onClick = onEditClick
-            ),
-            modifier = Modifier.weight(1f)
-        ) {
-            Icon(imageVector = Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(20.dp))
+        GalleryTonalIconAction(spec = editSpec, modifier = Modifier.weight(1f)) {
+            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.action_edit), Modifier.size(24.dp))
         }
-        GalleryPrimaryPrintButton(
-            label = stringResource(R.string.action_print),
+        GalleryPrintIconButton(
             testTag = "btn_gallery_print_$templateId",
             enabled = isMatching,
             onClick = onPrintClick,
@@ -238,8 +233,7 @@ private fun GalleryCardActionsRow(
 }
 
 @Composable
-private fun GalleryPrimaryPrintButton(
-    label: String,
+private fun GalleryPrintIconButton(
     testTag: String,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -248,69 +242,43 @@ private fun GalleryPrimaryPrintButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(16.dp),
+        contentPadding = PaddingValues(0.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp, pressedElevation = 6.dp),
         modifier = modifier
-            .sizeIn(
-                minWidth = SeniorUiMetrics.MinIconTouchTarget,
-                minHeight = SeniorUiMetrics.MinIconTouchTarget
-            )
+            .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
+            .height(SeniorUiMetrics.MinIconTouchTarget)
             .testTag(testTag)
     ) {
-        GalleryButtonContent(
-            icon = {
-                Icon(
-                    painter = painterResource(R.drawable.ic_ui_print),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-            },
-            label = label
+        Icon(
+            painter = painterResource(R.drawable.ic_ui_print),
+            contentDescription = stringResource(R.string.action_print),
+            modifier = Modifier.size(24.dp)
         )
     }
 }
 
 @Composable
-private fun GalleryOutlinedActionButton(
-    config: GalleryButtonConfig,
+private fun GalleryTonalIconAction(
+    spec: GalleryIconActionSpec,
     modifier: Modifier = Modifier,
     icon: @Composable () -> Unit
 ) {
-    val colors = if (config.isDestructive) {
-        ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-    } else {
-        ButtonDefaults.outlinedButtonColors()
-    }
-    val border = if (config.isDestructive) BorderStroke(1.dp, MaterialTheme.colorScheme.error) else null
-    OutlinedButton(
-        onClick = config.onClick,
-        enabled = config.enabled,
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-        colors = colors,
-        border = border,
+    FilledTonalButton(
+        onClick = spec.onClick,
+        enabled = spec.enabled,
+        shape = RoundedCornerShape(16.dp),
+        contentPadding = PaddingValues(0.dp),
+        elevation = ButtonDefaults.filledTonalButtonElevation(defaultElevation = 3.dp, pressedElevation = 5.dp),
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = spec.containerColor,
+            contentColor = spec.contentColor
+        ),
         modifier = modifier
-            .sizeIn(
-                minWidth = SeniorUiMetrics.MinIconTouchTarget,
-                minHeight = SeniorUiMetrics.MinIconTouchTarget
-            )
-            .testTag(config.testTag)
-    ) {
-        GalleryButtonContent(icon = icon, label = config.label)
-    }
-}
-
-@Composable
-private fun GalleryButtonContent(icon: @Composable () -> Unit, label: String) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+            .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
+            .height(SeniorUiMetrics.MinIconTouchTarget)
+            .testTag(spec.testTag)
     ) {
         icon()
-        Text(
-            text = label,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }

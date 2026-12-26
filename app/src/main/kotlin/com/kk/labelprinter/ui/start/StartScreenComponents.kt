@@ -60,7 +60,7 @@ internal fun ConnectedPrinterCard(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 6.dp)
     ) {
         Column(
             modifier = Modifier.padding(18.dp),
@@ -178,7 +178,7 @@ internal fun PrimaryHeroButton(text: String, testTag: String, enabled: Boolean, 
             .heightIn(min = SeniorUiMetrics.PrimaryHeroButtonHeight)
             .testTag(testTag),
         shape = RoundedCornerShape(20.dp),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 8.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary
@@ -201,7 +201,7 @@ internal fun SecondaryActionButton(text: String, testTag: String, enabled: Boole
             .heightIn(min = SeniorUiMetrics.MinActionButtonHeight)
             .testTag(testTag),
         shape = RoundedCornerShape(20.dp),
-        elevation = ButtonDefaults.filledTonalButtonElevation(defaultElevation = 1.dp),
+        elevation = ButtonDefaults.filledTonalButtonElevation(defaultElevation = 4.dp, pressedElevation = 6.dp),
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -225,8 +225,8 @@ internal fun ConnectingIndicatorCard(deviceName: String?) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
-        tonalElevation = 2.dp,
-        shadowElevation = 2.dp
+        tonalElevation = 3.dp,
+        shadowElevation = 4.dp
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -251,8 +251,8 @@ internal fun StartErrorBanner(error: StartError, onDismiss: () -> Unit) {
             .testTag("banner_start_error"),
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.errorContainer,
-        tonalElevation = 2.dp,
-        shadowElevation = 2.dp
+        tonalElevation = 3.dp,
+        shadowElevation = 4.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

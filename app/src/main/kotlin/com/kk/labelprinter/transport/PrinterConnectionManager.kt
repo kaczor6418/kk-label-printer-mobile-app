@@ -2,13 +2,19 @@ package com.kk.labelprinter.transport
 
 import com.kk.labelprinter.protocol.PrintTaskException
 import com.kk.labelprinter.protocol.PrinterTransport
+import com.kk.labelprinter.protocol.TransportState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -25,10 +31,14 @@ class PrinterConnectionManager(
 ) {
     private val handshakeRunner = PrinterHandshakeRunner(timing)
     private val connectionMutex = Mutex()
+    private val monitorScope = CoroutineScope(SupervisorJob() + ioDispatcher)
     private val _connectionState = MutableStateFlow<PrinterConnectionState>(PrinterConnectionState.Disconnected)
 
     @Volatile
     private var currentTransport: ConnectablePrinterTransport? = null
+
+    @Volatile
+    private var transportMonitorJob: Job? = null
 
     val connectionState: StateFlow<PrinterConnectionState> = _connectionState.asStateFlow()
 
@@ -82,6 +92,7 @@ class PrinterConnectionManager(
                 rfidResult = handshake.rfidResult
             )
             _connectionState.value = PrinterConnectionState.Connected(info)
+            startTransportMonitor(transport)
             Result.success(info)
         } catch (exception: CancellationException) {
             withContext(NonCancellable) { activeAttempt?.disconnect() }
@@ -113,7 +124,7 @@ class PrinterConnectionManager(
         device: BluetoothPrinterDevice
     ): Pair<ConnectablePrinterTransport, PrinterConnectionKind> {
         if (device.transportType == BluetoothDeviceTransportType.CLASSIC) {
-            return connectClassicSpp(device)
+            return connectClassicSpp(transportFactory, device)
         }
         val bleTransport = transportFactory.createBleTransport(device)
         return try {
@@ -127,26 +138,45 @@ class PrinterConnectionManager(
             // WORKAROUND(Niimbot B1/B1 Pro dual-mode BT): Bonded Niimbot printers expose a Classic BR/EDR MAC
             // where connectGatt(TRANSPORT_LE) times out or returns GATT 133; fall back to Classic SPP RFCOMM.
             if (shouldFallbackToClassicSpp(device, exception)) {
-                connectClassicSpp(device)
+                connectClassicSpp(transportFactory, device)
             } else {
                 throw exception
             }
         }
     }
 
-    private suspend fun connectClassicSpp(
-        device: BluetoothPrinterDevice
-    ): Pair<ConnectablePrinterTransport, PrinterConnectionKind> {
-        val sppTransport = transportFactory.createClassicSppTransport(device)
-        connectOrDisconnect(sppTransport)
-        return sppTransport to PrinterConnectionKind.CLASSIC_SPP
+    private fun startTransportMonitor(transport: ConnectablePrinterTransport) {
+        transportMonitorJob?.cancel()
+        transportMonitorJob = monitorScope.launch {
+            transport.connectionState.first { state ->
+                state == TransportState.DISCONNECTED || state == TransportState.ERROR
+            }
+            connectionMutex.withLock {
+                if (currentTransport === transport) {
+                    currentTransport = null
+                    transport.disconnect()
+                    _connectionState.value = PrinterConnectionState.Error(PrinterConnectionError.Disconnected)
+                }
+            }
+        }
     }
 
     private suspend fun disconnectCurrentUnlocked() {
+        transportMonitorJob?.cancel()
+        transportMonitorJob = null
         val previous = currentTransport
         currentTransport = null
         previous?.disconnect()
     }
+}
+
+private suspend fun connectClassicSpp(
+    transportFactory: PrinterTransportFactory,
+    device: BluetoothPrinterDevice
+): Pair<ConnectablePrinterTransport, PrinterConnectionKind> {
+    val sppTransport = transportFactory.createClassicSppTransport(device)
+    connectOrDisconnect(sppTransport)
+    return sppTransport to PrinterConnectionKind.CLASSIC_SPP
 }
 
 private suspend fun connectOrDisconnect(transport: ConnectablePrinterTransport) {

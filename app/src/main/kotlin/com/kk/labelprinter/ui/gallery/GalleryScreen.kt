@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -21,11 +22,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -111,6 +114,8 @@ private fun GalleryTemplateList(
     callbacks: GalleryScreenCallbacks,
     modifier: Modifier = Modifier
 ) {
+    val matchingItems = items.filter { it.isMatching }
+    val mismatchedItems = items.filter { !it.isMatching }
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -121,21 +126,53 @@ private fun GalleryTemplateList(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        items(
-            items = items,
-            key = { it.template.id }
-        ) { item ->
+        items(items = matchingItems, key = { it.template.id }) { item ->
             GalleryTemplateCard(
                 item = item,
                 onDeleteClick = { onAction(GalleryAction.RequestDelete(item.template.id)) },
-                onEditClick = {
-                    onAction(GalleryAction.EditTemplate(item.template.id, callbacks.onOpenEditor))
-                },
-                onPrintClick = {
-                    onAction(GalleryAction.PrintTemplate(item.template.id, callbacks.onOpenPrint))
-                }
+                onEditClick = { onAction(GalleryAction.EditTemplate(item.template.id, callbacks.onOpenEditor)) },
+                onPrintClick = { onAction(GalleryAction.PrintTemplate(item.template.id, callbacks.onOpenPrint)) }
             )
         }
+        if (mismatchedItems.isNotEmpty()) {
+            item(key = "gallery_mismatch_section_header") {
+                MismatchedTemplatesSectionHeader(showDivider = matchingItems.isNotEmpty())
+            }
+            items(items = mismatchedItems, key = { it.template.id }) { item ->
+                GalleryTemplateCard(
+                    item = item,
+                    onDeleteClick = { onAction(GalleryAction.RequestDelete(item.template.id)) },
+                    onEditClick = { onAction(GalleryAction.EditTemplate(item.template.id, callbacks.onOpenEditor)) },
+                    onPrintClick = { onAction(GalleryAction.PrintTemplate(item.template.id, callbacks.onOpenPrint)) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MismatchedTemplatesSectionHeader(showDivider: Boolean) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .testTag("gallery_mismatch_section_header"),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        if (showDivider) {
+            HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp))
+        }
+        Text(
+            text = stringResource(R.string.gallery_mismatch_section_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = stringResource(R.string.gallery_mismatch_section_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -229,30 +266,41 @@ private fun DeleteConfirmButton(onConfirm: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GalleryTopBar(onBack: () -> Unit) {
-    CenterAlignedTopAppBar(
-        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        title = { Text(text = stringResource(R.string.title_gallery), style = MaterialTheme.typography.titleLarge) },
-        navigationIcon = {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .sizeIn(
-                        minWidth = SeniorUiMetrics.MinIconTouchTarget,
-                        minHeight = SeniorUiMetrics.MinIconTouchTarget
-                    )
-                    .testTag("btn_back")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_back)
+    Surface(
+        shadowElevation = 6.dp,
+        tonalElevation = 3.dp,
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        CenterAlignedTopAppBar(
+            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                navigationIconContentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            title = {
+                Text(
+                    text = stringResource(R.string.title_gallery),
+                    style = MaterialTheme.typography.titleLarge
                 )
+            },
+            navigationIcon = {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier
+                        .sizeIn(
+                            minWidth = SeniorUiMetrics.MinIconTouchTarget,
+                            minHeight = SeniorUiMetrics.MinIconTouchTarget
+                        )
+                        .testTag("btn_back")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.cd_back)
+                    )
+                }
             }
-        }
-    )
+        )
+    }
 }
 
 @Preview(showBackground = true, locale = "pl")

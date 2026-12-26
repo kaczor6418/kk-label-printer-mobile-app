@@ -8,22 +8,26 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -159,39 +163,45 @@ private fun EditorScaffoldBody(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditorTopBar(onBack: () -> Unit, onGoToPrint: () -> Unit, onOpenSettings: () -> Unit) {
-    TopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-            actionIconContentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        title = { PrintTopBarButton(onGoToPrint = onGoToPrint) },
-        navigationIcon = {
-            TopBarIconAction(
-                onClick = onBack,
-                testTag = "btn_back",
-                content = {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.cd_back)
-                    )
-                }
-            )
-        },
-        actions = {
-            TopBarIconAction(
-                onClick = onOpenSettings,
-                testTag = "btn_open_settings",
-                content = {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = stringResource(R.string.cd_settings)
-                    )
-                }
-            )
-        }
-    )
+    Surface(
+        shadowElevation = 6.dp,
+        tonalElevation = 3.dp,
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        TopAppBar(
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                actionIconContentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            title = { PrintTopBarButton(onGoToPrint = onGoToPrint) },
+            navigationIcon = {
+                TopBarIconAction(
+                    onClick = onBack,
+                    testTag = "btn_back",
+                    content = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.cd_back)
+                        )
+                    }
+                )
+            },
+            actions = {
+                TopBarIconAction(
+                    onClick = onOpenSettings,
+                    testTag = "btn_open_settings",
+                    content = {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = stringResource(R.string.cd_settings)
+                        )
+                    }
+                )
+            }
+        )
+    }
 }
 
 @Composable
@@ -201,23 +211,23 @@ private fun PrintTopBarButton(onGoToPrint: () -> Unit) {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FilledIconButton(
+        Button(
             onClick = onGoToPrint,
-            modifier = Modifier
-                .sizeIn(
-                    minWidth = SeniorUiMetrics.MinIconTouchTarget,
-                    minHeight = SeniorUiMetrics.MinIconTouchTarget
-                )
-                .testTag("btn_go_to_print"),
-            colors = IconButtonDefaults.filledIconButtonColors(
+            shape = CircleShape,
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp, pressedElevation = 6.dp),
+            colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
-            )
+            ),
+            modifier = Modifier
+                .width(104.dp)
+                .height(SeniorUiMetrics.MinIconTouchTarget)
+                .testTag("btn_go_to_print")
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_ui_print),
                 contentDescription = stringResource(R.string.action_print),
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier.size(28.dp)
             )
         }
     }
