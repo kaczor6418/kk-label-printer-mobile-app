@@ -20,6 +20,7 @@
     <string name="start_searching_printer">Szukanie drukarki…</string>
     <string name="start_connecting_to">Łączenie z %1$s…</string>
     <string name="start_connected_printer">Połączono: %1$s</string>
+    <string name="start_connected_status_dpi">Połączono • %1$d DPI</string>
     <string name="start_detected_label">Etykieta: %1$s</string>
     <string name="start_select_label_size">Rozmiar etykiety</string>
     <string name="start_select_label_placeholder">Wybierz rozmiar etykiety</string>
@@ -56,9 +57,9 @@
     <string name="editor_style_italic_short">I</string>
     <string name="editor_style_underline_short">U</string>
     <string name="action_icons">Ikony</string>
-    <string name="action_add_date">Dodaj datę</string>
-    <string name="action_remove_date">Usuń datę</string>
-    <string name="action_add_image">Dodaj obraz</string>
+    <string name="action_add_date">Data</string>
+    <string name="action_remove_date">Bez daty</string>
+    <string name="action_add_image">Obraz</string>
     <string name="action_text_style">Tekst</string>
     <string name="editor_image_controls">Sterowanie obrazem</string>
     <string name="editor_center_vertical">Wyśrodkuj pionowo</string>
@@ -114,6 +115,9 @@
 
     <!-- Ekran ustawień -->
     <string name="title_settings">Ustawienia</string>
+    <string name="settings_section_general">Ogólne</string>
+    <string name="settings_section_default_label">Domyślna etykieta</string>
+    <string name="settings_section_advanced">Zaawansowane</string>
     <string name="settings_language">Język aplikacji</string>
     <string name="settings_theme">Motyw</string>
     <string name="theme_light">Jasny</string>

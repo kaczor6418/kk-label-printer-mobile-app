@@ -15,6 +15,6 @@ class MainActivitySmokeTest {
 
     @Test
     fun `given app launch when main activity starts then displays app title`() {
-        composeRule.onNodeWithText("KK Label Printer").assertIsDisplayed()
+        composeRule.onNodeWithText("Etykier").assertIsDisplayed()
     }
 }

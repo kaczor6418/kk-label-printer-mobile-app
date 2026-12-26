@@ -5,12 +5,13 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
@@ -21,13 +22,14 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -110,9 +112,7 @@ fun EditorScreenContent(uiState: EditorUiState, onAction: (EditorAction) -> Unit
     }
 
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding(),
+        modifier = Modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             EditorTopBar(
@@ -163,11 +163,7 @@ private fun EditorScaffoldBody(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditorTopBar(onBack: () -> Unit, onGoToPrint: () -> Unit, onOpenSettings: () -> Unit) {
-    Surface(
-        shadowElevation = 6.dp,
-        tonalElevation = 3.dp,
-        color = MaterialTheme.colorScheme.surfaceContainer
-    ) {
+    Column {
         TopAppBar(
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -201,6 +197,10 @@ private fun EditorTopBar(onBack: () -> Unit, onGoToPrint: () -> Unit, onOpenSett
                 )
             }
         )
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        )
     }
 }
 
@@ -214,20 +214,24 @@ private fun PrintTopBarButton(onGoToPrint: () -> Unit) {
         Button(
             onClick = onGoToPrint,
             shape = CircleShape,
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp, pressedElevation = 6.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ),
             modifier = Modifier
-                .width(104.dp)
-                .height(SeniorUiMetrics.MinIconTouchTarget)
+                .height(40.dp)
                 .testTag("btn_go_to_print")
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_ui_print),
-                contentDescription = stringResource(R.string.action_print),
-                modifier = Modifier.size(28.dp)
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.action_print),
+                style = MaterialTheme.typography.labelLarge
             )
         }
     }

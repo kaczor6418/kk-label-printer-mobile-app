@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,18 +16,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -64,22 +66,20 @@ internal fun GalleryTemplateCard(
     val spec = remember(template.labelSpecId) {
         LabelSpecCatalog.findById(template.labelSpecId) ?: LabelSpec.RECT_50X30
     }
-    ElevatedCard(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
             .alpha(if (item.isMatching) 1f else MISMATCHED_CARD_ALPHA)
             .testTag("gallery_card_${template.id}"),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.elevatedCardColors(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
             containerColor = if (item.isMatching) {
                 MaterialTheme.colorScheme.surfaceContainerLow
             } else {
                 MaterialTheme.colorScheme.surfaceVariant
             }
         ),
-        elevation = CardDefaults.elevatedCardElevation(
-            defaultElevation = if (item.isMatching) 6.dp else 1.dp
-        )
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier
@@ -91,7 +91,7 @@ internal fun GalleryTemplateCard(
                 MismatchedSizeBadge(templateId = template.id, spec = spec)
             }
             GalleryTemplatePreview(spec = spec, preview = item.preview)
-            GalleryTemplateSummary(text = template.text, date = template.formattedDate)
+            GalleryTemplateSummary(text = template.text, spec = spec, date = template.formattedDate)
             GalleryCardActionsRow(
                 templateId = template.id,
                 isMatching = item.isMatching,
@@ -113,7 +113,7 @@ private fun MismatchedSizeBadge(templateId: String, spec: LabelSpec) {
         Text(
             text = stringResource(R.string.gallery_mismatch_badge, spec.shortDimensionsLabel()),
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
         )
@@ -125,7 +125,7 @@ private fun GalleryTemplatePreview(spec: LabelSpec, preview: RenderedLabelPrevie
     val aspectRatio = spec.widthMm.toFloat() / spec.heightMm.toFloat()
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         BoxWithConstraints(
@@ -141,8 +141,8 @@ private fun GalleryTemplatePreview(spec: LabelSpec, preview: RenderedLabelPrevie
                     .aspectRatio(aspectRatio, matchHeightConstraintsFirst = aspectRatio < 1f)
                     .fillMaxWidth(),
                 shape = shape,
-                color = Color.White,
-                shadowElevation = 3.dp,
+                color = if (preview != null) Color.Transparent else Color.White,
+                shadowElevation = 2.dp,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 if (preview != null) {
@@ -150,7 +150,9 @@ private fun GalleryTemplatePreview(spec: LabelSpec, preview: RenderedLabelPrevie
                         bitmap = preview.bitmap,
                         contentDescription = stringResource(R.string.gallery_template_preview_cd),
                         contentScale = ContentScale.FillBounds,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(shape)
                     )
                 } else {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -163,8 +165,15 @@ private fun GalleryTemplatePreview(spec: LabelSpec, preview: RenderedLabelPrevie
 }
 
 @Composable
-private fun GalleryTemplateSummary(text: String, date: String?) {
+private fun GalleryTemplateSummary(text: String, spec: LabelSpec, date: String?) {
     val title = text.ifBlank { stringResource(R.string.gallery_untitled_template) }
+    val subtitle = buildString {
+        append(spec.shortDimensionsLabel())
+        if (!date.isNullOrBlank()) {
+            append(" • ")
+            append(date)
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             text = title,
@@ -172,23 +181,13 @@ private fun GalleryTemplateSummary(text: String, date: String?) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        if (!date.isNullOrBlank()) {
-            Text(
-                text = date,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
-
-private data class GalleryIconActionSpec(
-    val testTag: String,
-    val enabled: Boolean,
-    val containerColor: Color,
-    val contentColor: Color,
-    val onClick: () -> Unit
-)
 
 @Composable
 private fun GalleryCardActionsRow(
@@ -198,87 +197,63 @@ private fun GalleryCardActionsRow(
     onEditClick: () -> Unit,
     onPrintClick: () -> Unit
 ) {
-    val deleteSpec = GalleryIconActionSpec(
-        testTag = "btn_gallery_delete_$templateId",
-        enabled = true,
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        onClick = onDeleteClick
-    )
-    val editSpec = GalleryIconActionSpec(
-        testTag = "btn_gallery_edit_$templateId",
-        enabled = isMatching,
-        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        onClick = onEditClick
-    )
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        GalleryTonalIconAction(spec = deleteSpec, modifier = Modifier.weight(1f)) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        IconButton(
+            onClick = onDeleteClick,
+            modifier = Modifier
+                .size(SeniorUiMetrics.MinIconTouchTarget)
+                .testTag("btn_gallery_delete_$templateId")
+        ) {
             Icon(
-                Icons.Default.Delete,
+                imageVector = Icons.Default.Delete,
                 contentDescription = stringResource(R.string.action_delete),
-                Modifier.size(24.dp)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        GalleryTonalIconAction(spec = editSpec, modifier = Modifier.weight(1f)) {
-            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.action_edit), Modifier.size(24.dp))
-        }
-        GalleryPrintIconButton(
-            testTag = "btn_gallery_print_$templateId",
-            enabled = isMatching,
-            onClick = onPrintClick,
-            modifier = Modifier.weight(1f)
-        )
+        Spacer(modifier = Modifier.weight(1f))
+        GalleryEditActionButton(templateId = templateId, enabled = isMatching, onClick = onEditClick)
+        GalleryPrintActionButton(templateId = templateId, enabled = isMatching, onClick = onPrintClick)
     }
 }
 
 @Composable
-private fun GalleryPrintIconButton(
-    testTag: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun GalleryEditActionButton(templateId: String, enabled: Boolean, onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(12.dp),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+        modifier = Modifier
+            .height(SeniorUiMetrics.MinIconTouchTarget)
+            .testTag("btn_gallery_edit_$templateId")
+    ) {
+        Icon(imageVector = Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(text = stringResource(R.string.action_edit), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+private fun GalleryPrintActionButton(templateId: String, enabled: Boolean, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(16.dp),
-        contentPadding = PaddingValues(0.dp),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp, pressedElevation = 6.dp),
-        modifier = modifier
-            .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
+        shape = RoundedCornerShape(12.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+        modifier = Modifier
             .height(SeniorUiMetrics.MinIconTouchTarget)
-            .testTag(testTag)
+            .testTag("btn_gallery_print_$templateId")
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_ui_print),
-            contentDescription = stringResource(R.string.action_print),
-            modifier = Modifier.size(24.dp)
+            contentDescription = null,
+            modifier = Modifier.size(18.dp)
         )
-    }
-}
-
-@Composable
-private fun GalleryTonalIconAction(
-    spec: GalleryIconActionSpec,
-    modifier: Modifier = Modifier,
-    icon: @Composable () -> Unit
-) {
-    FilledTonalButton(
-        onClick = spec.onClick,
-        enabled = spec.enabled,
-        shape = RoundedCornerShape(16.dp),
-        contentPadding = PaddingValues(0.dp),
-        elevation = ButtonDefaults.filledTonalButtonElevation(defaultElevation = 3.dp, pressedElevation = 5.dp),
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = spec.containerColor,
-            contentColor = spec.contentColor
-        ),
-        modifier = modifier
-            .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
-            .height(SeniorUiMetrics.MinIconTouchTarget)
-            .testTag(spec.testTag)
-    ) {
-        icon()
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(text = stringResource(R.string.action_print), style = MaterialTheme.typography.labelLarge)
     }
 }

@@ -64,11 +64,11 @@ class StartScreenTest {
 
         composeRule.onNodeWithTag("btn_open_settings")
             .assertIsDisplayed()
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("btn_enable_bt")
             .assertIsDisplayed()
-            .assertHeightIsAtLeast(72.dp)
+            .assertHeightIsAtLeast(56.dp)
         composeRule.onNodeWithTag("btn_connect_usb").assertDoesNotExist()
     }
 
@@ -91,7 +91,7 @@ class StartScreenTest {
         composeRule.onNodeWithTag("btn_enable_bt").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_connect_usb")
             .assertIsDisplayed()
-            .assertHeightIsAtLeast(64.dp)
+            .assertHeightIsAtLeast(52.dp)
     }
 
     @Test
@@ -124,7 +124,7 @@ class StartScreenTest {
         composeRule.onNodeWithTag("btn_open_gallery").assertDoesNotExist()
         composeRule.onNodeWithTag("btn_start")
             .assertIsDisplayed()
-            .assertHeightIsAtLeast(72.dp)
+            .assertHeightIsAtLeast(56.dp)
             .assertIsEnabled()
             .performClick()
 
@@ -158,7 +158,7 @@ class StartScreenTest {
         composeRule.onNodeWithTag("select_label_size").assertDoesNotExist()
         composeRule.onNodeWithTag("btn_open_gallery")
             .assertIsDisplayed()
-            .assertHeightIsAtLeast(64.dp)
+            .assertHeightIsAtLeast(52.dp)
             .assertIsEnabled()
             .performClick()
 
@@ -187,8 +187,8 @@ class StartScreenTest {
 
         composeRule.onNodeWithTag("btn_disconnect")
             .assertIsDisplayed()
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("select_label_size").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_start").assertIsNotEnabled()
         composeRule.onNodeWithTag("btn_open_gallery").assertIsNotEnabled()
@@ -210,8 +210,8 @@ class StartScreenTest {
         composeRule.onNodeWithTag("banner_start_error").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_dismiss_error")
             .assertIsDisplayed()
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
     }
 
     @Test

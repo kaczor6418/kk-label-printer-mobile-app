@@ -15,8 +15,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
@@ -24,11 +24,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -143,9 +143,7 @@ fun StartScreenContent(
     callbacks: StartScreenCallbacks = StartScreenCallbacks()
 ) {
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding(),
+        modifier = Modifier.fillMaxSize(),
         topBar = { StartTopBar(onOpenSettings = callbacks.onOpenSettings) }
     ) { innerPadding ->
         StartScreenBody(
@@ -182,6 +180,7 @@ private fun StartScreenBody(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
             .padding(horizontal = SeniorUiMetrics.ScreenHorizontalPadding, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(SeniorUiMetrics.SectionSpacing, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -203,20 +202,15 @@ private fun StartScreenBody(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StartTopBar(onOpenSettings: () -> Unit) {
-    Surface(
-        shadowElevation = 6.dp,
-        tonalElevation = 3.dp,
-        color = MaterialTheme.colorScheme.surfaceContainer
-    ) {
+    Column {
         TopAppBar(
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 titleContentColor = MaterialTheme.colorScheme.onSurface,
                 actionIconContentColor = MaterialTheme.colorScheme.onSurface
             ),
-            title = {},
+            title = { EtykierBrandBadge() },
             actions = {
-                EtykierBrandBadge()
                 IconButton(
                     onClick = onOpenSettings,
                     modifier = Modifier
@@ -233,6 +227,10 @@ private fun StartTopBar(onOpenSettings: () -> Unit) {
                 }
             }
         )
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        )
     }
 }
 
@@ -240,8 +238,7 @@ private fun StartTopBar(onOpenSettings: () -> Unit) {
 private fun EtykierBrandBadge() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(end = 4.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_logo_etykier),

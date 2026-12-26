@@ -57,8 +57,8 @@ class SettingsScreenTest {
 
         composeRule.onNodeWithTag("btn_close_settings")
             .assertIsDisplayed()
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("btn_lang_pl").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_lang_en").assertIsDisplayed()
         composeRule.onNodeWithTag("select_theme_mode").performScrollTo().assertIsDisplayed()

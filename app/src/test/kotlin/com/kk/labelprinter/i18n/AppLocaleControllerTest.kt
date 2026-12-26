@@ -66,8 +66,8 @@ class AppLocaleControllerTest {
         assertEquals("Galeria", plContext.getString(R.string.title_gallery))
         assertEquals("Gallery", enContext.getString(R.string.title_gallery))
 
-        assertEquals("Usuń datę", plContext.getString(R.string.action_remove_date))
-        assertEquals("Remove date", enContext.getString(R.string.action_remove_date))
+        assertEquals("Bez daty", plContext.getString(R.string.action_remove_date))
+        assertEquals("No date", enContext.getString(R.string.action_remove_date))
 
         assertEquals("Wydrukuj", plContext.getString(R.string.action_print_submit))
         assertEquals("Print", enContext.getString(R.string.action_print_submit))

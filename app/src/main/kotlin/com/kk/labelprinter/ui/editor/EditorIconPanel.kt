@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -68,8 +67,7 @@ internal fun IconPickerPanel(
                         onClick = { onAction(EditorAction.SelectIconCategory(category)) },
                         label = { Text(stringResource(category.labelResId)) },
                         modifier = Modifier
-                            .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
-                            .heightIn(min = SeniorUiMetrics.MinIconTouchTarget)
+                            .heightIn(min = 40.dp)
                             .testTag("icon_category_${category.id}")
                     )
                 }
@@ -132,9 +130,8 @@ private fun IconTileButton(
     val containerColor = if (selected) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
-        MaterialTheme.colorScheme.surfaceVariant
+        MaterialTheme.colorScheme.surfaceContainerHigh
     }
-    val borderColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
     OutlinedButton(
         onClick = onClick,
         modifier = Modifier
@@ -145,9 +142,13 @@ private fun IconTileButton(
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = containerColor,
-            contentColor = MaterialTheme.colorScheme.onSurface
+            contentColor = if (selected) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
         ),
-        border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor)
+        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             icon()

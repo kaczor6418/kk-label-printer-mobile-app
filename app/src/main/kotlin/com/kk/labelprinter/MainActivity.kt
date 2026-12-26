@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kk.labelprinter.debug.DemoPrinterBootstrapper
 import com.kk.labelprinter.di.AppContainer
 import com.kk.labelprinter.engine.model.AppLanguage
 import com.kk.labelprinter.engine.model.AppSettings
@@ -30,7 +31,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val appContainer = (application as KKLabelPrinterApplication).appContainer
+        val appContainer = DemoPrinterBootstrapper.resolveAppContainer(
+            application = application as KKLabelPrinterApplication,
+            intent = intent
+        )
         setContent {
             KKLabelPrinterRoot(appContainer = appContainer)
         }

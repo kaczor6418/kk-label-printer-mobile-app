@@ -3,8 +3,8 @@ package com.kk.labelprinter.ui.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -51,9 +50,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onClose: () -> Unit) {
 @Composable
 fun SettingsScreenContent(uiState: SettingsUiState, onAction: (SettingsAction) -> Unit, onClose: () -> Unit) {
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding(),
+        modifier = Modifier.fillMaxSize(),
         topBar = { SettingsTopBar(onClose = onClose) }
     ) { innerPadding ->
         Column(
@@ -61,12 +58,17 @@ fun SettingsScreenContent(uiState: SettingsUiState, onAction: (SettingsAction) -
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = SeniorUiMetrics.ScreenHorizontalPadding, vertical = 16.dp),
+                .navigationBarsPadding()
+                .padding(
+                    start = SeniorUiMetrics.ScreenHorizontalPadding,
+                    end = SeniorUiMetrics.ScreenHorizontalPadding,
+                    top = 16.dp,
+                    bottom = 32.dp
+                ),
             verticalArrangement = Arrangement.spacedBy(SeniorUiMetrics.SectionSpacing)
         ) {
             BasicSettingsSection(uiState = uiState, onAction = onAction)
             if (uiState.settings.advancedMode) {
-                HorizontalDivider()
                 AdvancedSettingsSection(uiState = uiState, onAction = onAction)
             }
         }
@@ -76,11 +78,7 @@ fun SettingsScreenContent(uiState: SettingsUiState, onAction: (SettingsAction) -
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SettingsTopBar(onClose: () -> Unit) {
-    Surface(
-        shadowElevation = 6.dp,
-        tonalElevation = 3.dp,
-        color = MaterialTheme.colorScheme.surfaceContainer
-    ) {
+    Column {
         CenterAlignedTopAppBar(
             colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -110,11 +108,26 @@ private fun SettingsTopBar(onClose: () -> Unit) {
                 }
             }
         )
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        )
     }
 }
 
 @Composable
+private fun SettingsSectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 8.dp)
+    )
+}
+
+@Composable
 private fun BasicSettingsSection(uiState: SettingsUiState, onAction: (SettingsAction) -> Unit) {
+    SettingsSectionHeader(title = stringResource(R.string.settings_section_general))
     LanguageSelectorSection(
         selectedLanguage = uiState.settings.language,
         onSelectLanguage = { onAction(SettingsAction.SelectLanguage(it)) }
@@ -123,6 +136,7 @@ private fun BasicSettingsSection(uiState: SettingsUiState, onAction: (SettingsAc
         selectedTheme = uiState.settings.themeMode,
         onSelectTheme = { onAction(SettingsAction.SelectThemeMode(it)) }
     )
+    SettingsSectionHeader(title = stringResource(R.string.settings_section_default_label))
     NumericSettingField(
         label = stringResource(R.string.settings_default_font_size),
         supportingHint = stringResource(
@@ -147,6 +161,7 @@ private fun BasicSettingsSection(uiState: SettingsUiState, onAction: (SettingsAc
         fieldTestTag = "select_default_font",
         onOptionSelected = { onAction(SettingsAction.SelectFontFamily(it)) }
     )
+    SettingsSectionHeader(title = stringResource(R.string.settings_section_advanced))
     AdvancedModeCheckboxRow(
         checked = uiState.settings.advancedMode,
         onCheckedChange = { onAction(SettingsAction.ToggleAdvancedMode(it)) }

@@ -145,7 +145,7 @@ class EndToEndFlowTest {
         composeRule.onNodeWithTag("btn_toggle_date").performClick()
 
         composeRule.onNodeWithTag("btn_open_settings").performClick()
-        composeRule.onNodeWithTag("checkbox_advanced_mode").performClick()
+        composeRule.onNodeWithTag("checkbox_advanced_mode").performScrollTo().performClick()
         composeRule.onNodeWithTag("btn_close_settings").performClick()
 
         composeRule.onNodeWithTag("btn_text_style").assertIsDisplayed()

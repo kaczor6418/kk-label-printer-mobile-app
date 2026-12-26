@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
@@ -28,7 +28,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -36,12 +35,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kk.labelprinter.R
 import com.kk.labelprinter.data.templates.SavedTemplate
@@ -79,9 +78,7 @@ fun GalleryScreenContent(
     callbacks: GalleryScreenCallbacks
 ) {
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding(),
+        modifier = Modifier.fillMaxSize(),
         topBar = { GalleryTopBar(onBack = callbacks.onBack) }
     ) { innerPadding ->
         when {
@@ -119,6 +116,7 @@ private fun GalleryTemplateList(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
+            .navigationBarsPadding()
             .testTag("gallery_list"),
         contentPadding = PaddingValues(
             horizontal = SeniorUiMetrics.ScreenHorizontalPadding,
@@ -193,11 +191,18 @@ private fun GalleryEmptyState(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
+            .navigationBarsPadding()
             .padding(SeniorUiMetrics.ScreenHorizontalPadding)
             .testTag("gallery_empty_state"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
     ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_ui_icons_grid),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+            modifier = Modifier.size(48.dp)
+        )
         Text(
             text = stringResource(R.string.gallery_empty),
             style = MaterialTheme.typography.titleLarge,
@@ -234,8 +239,7 @@ private fun DeleteTemplateConfirmationDialog(onConfirm: () -> Unit, onDismiss: (
             ) {
                 Text(
                     text = stringResource(R.string.action_cancel),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }
@@ -257,8 +261,7 @@ private fun DeleteConfirmButton(onConfirm: () -> Unit) {
     ) {
         Text(
             text = stringResource(R.string.action_delete),
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.labelLarge
         )
     }
 }
@@ -266,11 +269,7 @@ private fun DeleteConfirmButton(onConfirm: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GalleryTopBar(onBack: () -> Unit) {
-    Surface(
-        shadowElevation = 6.dp,
-        tonalElevation = 3.dp,
-        color = MaterialTheme.colorScheme.surfaceContainer
-    ) {
+    Column {
         CenterAlignedTopAppBar(
             colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -299,6 +298,10 @@ private fun GalleryTopBar(onBack: () -> Unit) {
                     )
                 }
             }
+        )
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
         )
     }
 }

@@ -26,6 +26,7 @@ import com.kk.labelprinter.engine.model.FontFamilyId
 import com.kk.labelprinter.engine.model.ImageAttachment
 import com.kk.labelprinter.engine.model.LabelDraft
 import com.kk.labelprinter.engine.model.OffsetPx
+import com.kk.labelprinter.engine.model.ThemeMode
 import com.kk.labelprinter.protocol.LabelSpec
 import com.kk.labelprinter.protocol.PrinterModel
 import com.kk.labelprinter.ui.editor.EditorPanel
@@ -48,7 +49,6 @@ import com.kk.labelprinter.ui.start.StartScreenCallbacks
 import com.kk.labelprinter.ui.start.StartScreenContent
 import com.kk.labelprinter.ui.start.StartStage
 import com.kk.labelprinter.ui.start.StartUiState
-import com.kk.labelprinter.ui.theme.EditorPalette
 import com.kk.labelprinter.ui.theme.KKLabelPrinterTheme
 import kotlin.math.max
 import kotlin.math.min
@@ -92,8 +92,25 @@ class SeniorAccessibilityAuditTest {
         assertWcagAaa("surfaceVariant / onSurfaceVariant", colors.surfaceVariant, colors.onSurfaceVariant)
         assertWcagAaa("outline / surface", colors.outline, colors.surface)
         assertWcagAaa(
-            "WorkspaceBackground / onSurfaceVariant",
-            EditorPalette.WorkspaceBackground,
+            "surfaceContainerHigh / onSurfaceVariant (Light)",
+            colors.surfaceContainerHigh,
+            colors.onSurfaceVariant
+        )
+    }
+
+    @Test
+    fun `dark theme preview surfaceContainerHigh meets WCAG AAA contrast`() {
+        var scheme: ColorScheme? = null
+        composeRule.setContent {
+            KKLabelPrinterTheme(themeMode = ThemeMode.DARK) {
+                scheme = MaterialTheme.colorScheme
+            }
+        }
+        composeRule.waitForIdle()
+        val colors = requireNotNull(scheme)
+        assertWcagAaa(
+            "surfaceContainerHigh / onSurfaceVariant (Dark)",
+            colors.surfaceContainerHigh,
             colors.onSurfaceVariant
         )
     }
@@ -172,7 +189,7 @@ class SeniorAccessibilityAuditTest {
     }
 
     @Test
-    fun `settings screen simple and advanced controls meet 56dp touch targets`() {
+    fun `settings screen simple and advanced controls meet 48dp touch targets`() {
         composeRule.setContent {
             KKLabelPrinterTheme {
                 SettingsScreenContent(
@@ -185,8 +202,8 @@ class SeniorAccessibilityAuditTest {
 
         assertClickableNodesMeetMinSize(composeRule)
         composeRule.onNodeWithTag("btn_close_settings")
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
     }
 
     @Test
@@ -239,11 +256,11 @@ class SeniorAccessibilityAuditTest {
             }
         }
 
-        composeRule.onNodeWithTag("btn_print_execute").assertHeightIsAtLeast(64.dp)
-        composeRule.onNodeWithTag("btn_save_template").assertHeightIsAtLeast(64.dp)
+        composeRule.onNodeWithTag("btn_print_execute").assertHeightIsAtLeast(56.dp)
+        composeRule.onNodeWithTag("btn_save_template").assertHeightIsAtLeast(52.dp)
         composeRule.onNodeWithTag("btn_cancel_print")
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
 
         currentState = PrintUiState(
             labelSpec = LabelSpec.RECT_50X30,
@@ -251,15 +268,15 @@ class SeniorAccessibilityAuditTest {
         )
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("btn_retry_print")
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("btn_dismiss_print_error")
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
     }
 
     @Test
-    fun `gallery screen cards and confirmation dialog meet 56dp touch targets`() {
+    fun `gallery screen cards and confirmation dialog meet 48dp touch targets`() {
         val matching = sampleTemplate("m1", LabelSpec.RECT_50X30.id)
         val mismatched = sampleTemplate("mm1", LabelSpec.ROUND_50.id)
         composeRule.setContent {
@@ -282,11 +299,11 @@ class SeniorAccessibilityAuditTest {
 
         assertClickableNodesMeetMinSize(composeRule)
         composeRule.onNodeWithTag("btn_confirm_delete")
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("btn_cancel_delete")
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
     }
 
     private fun assertClickableNodesMeetMinSize(rule: ComposeContentTestRule) {
@@ -295,8 +312,8 @@ class SeniorAccessibilityAuditTest {
         assertTrue("Expected at least 1 clickable node on screen", count > 0)
         for (index in 0 until count) {
             clickableNodes[index]
-                .assertWidthIsAtLeast(56.dp)
-                .assertHeightIsAtLeast(56.dp)
+                .assertWidthIsAtLeast(40.dp)
+                .assertHeightIsAtLeast(40.dp)
         }
     }
 

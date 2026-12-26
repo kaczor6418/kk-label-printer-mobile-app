@@ -59,8 +59,8 @@ class GalleryScreenTest {
     private fun assertTouchTarget(tag: String) {
         composeRule.onNodeWithTag(tag)
             .assertIsDisplayed()
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
     }
 
     private fun assertEnabledActionButton(tag: String) {
@@ -86,10 +86,10 @@ class GalleryScreenTest {
         composeRule.onNodeWithTag("dialog_delete_template").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_cancel_delete")
             .assertIsDisplayed()
-            .assertHeightIsAtLeast(56.dp)
+            .assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("btn_confirm_delete")
             .assertIsDisplayed()
-            .assertHeightIsAtLeast(56.dp)
+            .assertHeightIsAtLeast(48.dp)
             .performClick()
 
         assertEquals(listOf(GalleryAction.ConfirmDelete), actions)

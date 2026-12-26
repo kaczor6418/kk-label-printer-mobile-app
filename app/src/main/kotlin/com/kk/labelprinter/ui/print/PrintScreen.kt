@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
@@ -15,7 +15,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,9 +25,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kk.labelprinter.R
 import com.kk.labelprinter.protocol.LabelSpec
@@ -78,9 +77,7 @@ fun PrintScreenContent(uiState: PrintUiState, onAction: (PrintAction) -> Unit, c
     }
 
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding(),
+        modifier = Modifier.fillMaxSize(),
         topBar = { PrintTopBar(onBack = callbacks.onBack) }
     ) { innerPadding ->
         PrintScreenBody(
@@ -116,8 +113,9 @@ private fun PrintScreenBody(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = SeniorUiMetrics.ScreenHorizontalPadding, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .navigationBarsPadding()
+            .padding(horizontal = SeniorUiMetrics.ScreenHorizontalPadding, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(SeniorUiMetrics.SectionSpacing)
     ) {
         Box(modifier = Modifier.weight(1f)) {
             Column(
@@ -166,6 +164,7 @@ private fun PrintActionButtons(uiState: PrintUiState, onAction: (PrintAction) ->
             OutlinedButton(
                 onClick = { onAction(PrintAction.SaveTemplate) },
                 enabled = !uiState.isSavingTemplate && !uiState.isBusy,
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = SeniorUiMetrics.MinActionButtonHeight)
@@ -173,17 +172,17 @@ private fun PrintActionButtons(uiState: PrintUiState, onAction: (PrintAction) ->
             ) {
                 Text(
                     text = stringResource(R.string.action_save),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }
         Button(
             onClick = { onAction(PrintAction.ExecutePrint) },
             enabled = uiState.canPrint,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = SeniorUiMetrics.MinActionButtonHeight)
+                .heightIn(min = SeniorUiMetrics.PrimaryHeroButtonHeight)
                 .testTag("btn_print_execute")
         ) {
             Icon(
@@ -191,12 +190,11 @@ private fun PrintActionButtons(uiState: PrintUiState, onAction: (PrintAction) ->
                 contentDescription = null,
                 modifier = Modifier
                     .padding(end = 10.dp)
-                    .size(24.dp)
+                    .size(22.dp)
             )
             Text(
                 text = stringResource(R.string.action_print_submit),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.labelLarge
             )
         }
     }
@@ -218,13 +216,9 @@ private fun EmptyLabelWarningText() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PrintTopBar(onBack: () -> Unit) {
-    Surface(
-        shadowElevation = 6.dp,
-        tonalElevation = 3.dp,
-        color = MaterialTheme.colorScheme.surfaceContainer
-    ) {
-        TopAppBar(
-            colors = TopAppBarDefaults.topAppBarColors(
+    Column {
+        CenterAlignedTopAppBar(
+            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 titleContentColor = MaterialTheme.colorScheme.onSurface,
                 navigationIconContentColor = MaterialTheme.colorScheme.onSurface
@@ -246,6 +240,10 @@ private fun PrintTopBar(onBack: () -> Unit) {
                     )
                 }
             }
+        )
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
         )
     }
 }

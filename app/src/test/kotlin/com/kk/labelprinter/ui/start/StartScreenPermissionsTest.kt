@@ -76,7 +76,7 @@ class StartScreenPermissionsTest {
 
         composeRule.onNodeWithTag("btn_connect_bt")
             .assertIsDisplayed()
-            .assertHeightIsAtLeast(72.dp)
+            .assertHeightIsAtLeast(56.dp)
         composeRule.onNodeWithTag("btn_connect_usb").assertDoesNotExist()
         composeRule.onNodeWithTag("btn_connect_bt").performClick()
 

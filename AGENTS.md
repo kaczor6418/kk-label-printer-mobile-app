@@ -36,3 +36,4 @@ description: Nadrzędne reguły pracy agentów AI w projekcie KK Label Printer (
 | Port `MultiMote/niimbluelib` dla B1 (203 DPI) i B1 Pro (300 DPI), BLE/SPP/USB (`CP-02`, `CP-03`, `CP-07`) | `niimbot-protocol-port` |
 | Geometria etykiet, centrowanie `[Tekst + Ikona]`, data po łuku, negatyw, dithering (`CP-04`, `CP-05`) | `label-canvas-renderer` |
 | Ekrany Jetpack Compose + Material 3 dla seniorów, DataStore, Room, i18n PL/EN (`CP-06`, `CP-09..CP-11`) | `senior-friendly-compose-ui` |
+| Audyt wizualny UX/UI, estetyka Material Design 3 (`m3.material.io`), ocena zrzutów ekranu i raport `UX_AUDIT.md` | `ux-material3-auditor` |

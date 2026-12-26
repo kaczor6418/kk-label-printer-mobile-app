@@ -1,5 +1,8 @@
 package com.kk.labelprinter.ui.theme
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -8,11 +11,14 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import com.kk.labelprinter.engine.model.ThemeMode
 
 // Material Design 3 high-contrast Light palette (https://m3.material.io/styles/color/roles)
@@ -41,7 +47,7 @@ private val M3LightSurfaceHigh = Color(0xFFE6EAF3)
 private val M3LightSurfaceHighest = Color(0xFFDFE4EE)
 private val M3LightOnSurface = Color(0xFF191C20)
 private val M3LightOnSurfaceVariant = Color(0xFF3A3F47)
-private val M3LightOutline = Color(0xFF5C6370)
+private val M3LightOutline = Color(0xFF505662)
 private val M3LightOutlineVariant = Color(0xFFC4C9D4)
 
 // Material Design 3 high-contrast Dark palette (https://m3.material.io/styles/color/roles)
@@ -149,32 +155,37 @@ private val SeniorTypography = Typography(
     headlineSmall = TextStyle(
         fontSize = 24.sp,
         lineHeight = 32.sp,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.SemiBold
     ),
     titleLarge = TextStyle(
-        fontSize = 22.sp,
+        fontSize = 20.sp,
         lineHeight = 28.sp,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.SemiBold
     ),
     titleMedium = TextStyle(
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
         fontWeight = FontWeight.SemiBold
     ),
     bodyLarge = TextStyle(
-        fontSize = 18.sp,
-        lineHeight = 26.sp,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
         fontWeight = FontWeight.Normal
     ),
     bodyMedium = TextStyle(
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
         fontWeight = FontWeight.Normal
     ),
     labelLarge = TextStyle(
-        fontSize = 18.sp,
-        lineHeight = 24.sp,
-        fontWeight = FontWeight.Bold
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.SemiBold
+    ),
+    labelMedium = TextStyle(
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        fontWeight = FontWeight.Medium
     )
 )
 
@@ -182,7 +193,6 @@ private val SeniorTypography = Typography(
 object EditorPalette {
     val DestructiveRed: Color = Color(0xFFD32F2F)
     val OnDestructiveRed: Color = Color(0xFFFFFFFF)
-    val WorkspaceBackground: Color = Color(0xFFDCE1E7)
 }
 
 /** High-contrast Material Design 3 theme supporting Light, Dark, and System modes. */
@@ -193,10 +203,25 @@ fun KKLabelPrinterTheme(themeMode: ThemeMode = ThemeMode.LIGHT, content: @Compos
         ThemeMode.DARK -> true
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = view.context.findActivity()?.window ?: return@SideEffect
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !useDarkTheme
+            controller.isAppearanceLightNavigationBars = !useDarkTheme
+        }
+    }
     MaterialTheme(
         colorScheme = if (useDarkTheme) SeniorDarkColorScheme else SeniorLightColorScheme,
         typography = SeniorTypography,
         shapes = SeniorShapes,
         content = content
     )
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

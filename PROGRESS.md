@@ -7,7 +7,7 @@
 - **Branch:** `master`
 - **Current Checkpoint:** `COMPLETED`
 - **Status:** `COMPLETED` (wszystkie checkpointy `CP-01..CP-12` zrealizowane i zweryfikowane)
-- **Last Completed Checkpoint:** `CP-12` (integracja End-to-End 5 ekranów, audyt dostępności seniorów WCAG AAA i celów dotykowych `>= 56/64 dp`, podgląd 1:1 przycięty do głowicy dla etykiet `> 48 mm` na 300 DPI oraz konfiguracja podpisanego APK `release` / `debug`)
+- **Last Completed Checkpoint:** `CP-20` (audyt wizualny UX/UI i Material Design 3 na żywym Pixel 11 Pro -> `UX_AUDIT.md`, wdrożenie wszystkich 18 poprawek `UX-01..UX-18`, tryb wirtualnej drukarki w `src/debug`, skill `ux-material3-auditor`)
 
 ## Active Session Handoff (Notatki dla kolejnej sesji agenta)
 

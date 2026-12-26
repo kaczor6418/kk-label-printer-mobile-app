@@ -4,24 +4,32 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,9 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.kk.labelprinter.R
@@ -46,29 +51,81 @@ import com.kk.labelprinter.ui.theme.SeniorUiMetrics
 
 @Composable
 internal fun LanguageSelectorSection(selectedLanguage: AppLanguage, onSelectLanguage: (AppLanguage) -> Unit) {
+    val options = listOf(
+        Triple(AppLanguage.POLISH, stringResource(R.string.language_polish), "btn_lang_pl"),
+        Triple(AppLanguage.ENGLISH, stringResource(R.string.language_english), "btn_lang_en")
+    )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.settings_language),
             style = MaterialTheme.typography.titleMedium
         )
-        Row(
+        Surface(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            shape = CircleShape,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            color = MaterialTheme.colorScheme.surface
         ) {
-            LanguageChoiceButton(
-                label = stringResource(R.string.language_polish),
-                selected = selectedLanguage == AppLanguage.POLISH,
-                testTag = "btn_lang_pl",
-                modifier = Modifier.weight(1f),
-                onClick = { onSelectLanguage(AppLanguage.POLISH) }
-            )
-            LanguageChoiceButton(
-                label = stringResource(R.string.language_english),
-                selected = selectedLanguage == AppLanguage.ENGLISH,
-                testTag = "btn_lang_en",
-                modifier = Modifier.weight(1f),
-                onClick = { onSelectLanguage(AppLanguage.ENGLISH) }
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(SeniorUiMetrics.MinIconTouchTarget)
+                    .selectableGroup(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                options.forEachIndexed { index, (language, label, testTag) ->
+                    if (index > 0) {
+                        VerticalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
+                    }
+                    LanguageSegmentItem(
+                        label = label,
+                        selected = selectedLanguage == language,
+                        testTag = testTag,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onSelectLanguage(language) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageSegmentItem(
+    label: String,
+    selected: Boolean,
+    testTag: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val containerColor = if (selected) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    Surface(
+        color = containerColor,
+        contentColor = contentColor,
+        modifier = modifier
+            .height(SeniorUiMetrics.MinIconTouchTarget)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .testTag(testTag)
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        ) {
+            if (selected) {
+                Icon(imageVector = Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            Text(text = label, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -95,44 +152,6 @@ private fun ThemeMode.localizedLabel(): String = when (this) {
     ThemeMode.LIGHT -> stringResource(R.string.theme_light)
     ThemeMode.DARK -> stringResource(R.string.theme_dark)
     ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
-}
-
-@Composable
-private fun LanguageChoiceButton(
-    label: String,
-    selected: Boolean,
-    testTag: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val containerColor = if (selected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-    val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier
-            .heightIn(min = SeniorUiMetrics.MinIconTouchTarget)
-            .semantics { this.selected = selected }
-            .testTag(testTag),
-        shape = RoundedCornerShape(SeniorUiMetrics.CardCornerRadius),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = containerColor,
-            contentColor = contentColor
-        ),
-        border = BorderStroke(
-            width = if (selected) 2.dp else 1.5.dp,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-        )
-    ) {
-        Text(text = label, fontWeight = FontWeight.Bold)
-    }
 }
 
 @Composable
@@ -225,12 +244,11 @@ internal fun AdvancedModeCheckboxRow(checked: Boolean, onCheckedChange: (Boolean
             .toggleable(
                 value = checked,
                 onValueChange = onCheckedChange,
-                role = Role.Checkbox
+                role = Role.Switch
             )
             .testTag("checkbox_advanced_mode"),
-        shape = RoundedCornerShape(SeniorUiMetrics.CardCornerRadius),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Row(
             modifier = Modifier
@@ -240,11 +258,10 @@ internal fun AdvancedModeCheckboxRow(checked: Boolean, onCheckedChange: (Boolean
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Checkbox(
-                checked = checked,
-                onCheckedChange = null
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 Text(
                     text = stringResource(R.string.settings_advanced_mode),
                     style = MaterialTheme.typography.titleMedium
@@ -255,6 +272,10 @@ internal fun AdvancedModeCheckboxRow(checked: Boolean, onCheckedChange: (Boolean
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            Switch(
+                checked = checked,
+                onCheckedChange = null
+            )
         }
     }
 }

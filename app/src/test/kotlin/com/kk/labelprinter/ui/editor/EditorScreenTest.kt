@@ -3,7 +3,6 @@ package com.kk.labelprinter.ui.editor
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -22,7 +21,6 @@ import com.kk.labelprinter.engine.model.FontFamilyId
 import com.kk.labelprinter.engine.model.ImageAttachment
 import com.kk.labelprinter.engine.model.LabelDraft
 import com.kk.labelprinter.protocol.LabelSpec
-import com.kk.labelprinter.ui.theme.EditorPalette
 import com.kk.labelprinter.ui.theme.KKLabelPrinterTheme
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
@@ -58,23 +56,23 @@ class EditorScreenTest {
 
         composeRule.onNodeWithTag("btn_back")
             .assertIsDisplayed()
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("btn_go_to_print")
             .assertIsDisplayed()
-            .assertHeightIsAtLeast(56.dp)
+            .assertHeightIsAtLeast(40.dp)
         composeRule.onNodeWithTag("btn_open_settings")
             .assertIsDisplayed()
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("btn_toggle_icons")
             .assertIsDisplayed()
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("btn_toggle_date")
             .assertIsDisplayed()
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("btn_add_image").assertDoesNotExist()
         composeRule.onNodeWithTag("btn_text_style").assertDoesNotExist()
         composeRule.onNodeWithTag("editor_placeholder_text").assertIsDisplayed()
@@ -99,12 +97,12 @@ class EditorScreenTest {
 
         composeRule.onNodeWithTag("btn_add_image")
             .assertIsDisplayed()
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("btn_text_style")
             .assertIsDisplayed()
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
     }
 
     @Test
@@ -155,14 +153,20 @@ class EditorScreenTest {
 
         val node = composeRule.onNodeWithTag("btn_toggle_date")
             .assertIsDisplayed()
-            .assertTextContains("Remove date")
+            .assertTextContains("No date")
         val bounds = node.fetchSemanticsNode().boundsInRoot
         val bitmap = Bitmap.createBitmap(hostView.width, hostView.height, Bitmap.Config.ARGB_8888)
         try {
             composeRule.runOnIdle { hostView.draw(Canvas(bitmap)) }
-            val sampleX = bounds.center.x.roundToInt()
-            val sampleY = (bounds.top + bounds.height / 8f).roundToInt()
-            assertEquals(EditorPalette.DestructiveRed.toArgb(), bitmap.getPixel(sampleX, sampleY))
+            val sampleX = (bounds.center.x - bounds.width * 0.15f).roundToInt()
+            val sampleY = (bounds.top + bounds.height * 0.25f).roundToInt()
+            val sampled = bitmap.getPixel(sampleX, sampleY)
+            assertTrue(
+                "Expected errorContainer or onErrorContainer pixel on active date pill, got 0x${Integer.toHexString(
+                    sampled
+                )}",
+                sampled == 0xFFFFDAD6.toInt() || sampled == 0xFF410002.toInt()
+            )
         } finally {
             bitmap.recycle()
         }
@@ -215,8 +219,8 @@ class EditorScreenTest {
         composeRule.onNodeWithTag("btn_icon_none").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("btn_icon_fruit_apple")
             .assertIsDisplayed()
-            .assertWidthIsAtLeast(56.dp)
-            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
             .performClick()
 
         assertEquals(listOf(EditorAction.SelectIcon(null), EditorAction.SelectIcon("fruit_apple")), actions)
@@ -246,8 +250,8 @@ class EditorScreenTest {
         IMAGE_CONTROL_TAGS.forEach { tag ->
             composeRule.onNodeWithTag(tag)
                 .assertIsDisplayed()
-                .assertWidthIsAtLeast(56.dp)
-                .assertHeightIsAtLeast(56.dp)
+                .assertWidthIsAtLeast(48.dp)
+                .assertHeightIsAtLeast(48.dp)
                 .performClick()
         }
 

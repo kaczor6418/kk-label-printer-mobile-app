@@ -13,24 +13,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -49,7 +49,6 @@ import com.kk.labelprinter.ui.common.localizedDisplayName
 import com.kk.labelprinter.ui.common.resolveLabelComposeShape
 import com.kk.labelprinter.ui.editor.RenderedLabelPreview
 import com.kk.labelprinter.ui.settings.NumericInputState
-import com.kk.labelprinter.ui.theme.EditorPalette
 import com.kk.labelprinter.ui.theme.SeniorUiMetrics
 
 @Composable
@@ -64,8 +63,8 @@ internal fun PrintLabelPreviewSection(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = EditorPalette.WorkspaceBackground,
-        shape = RoundedCornerShape(SeniorUiMetrics.CardCornerRadius)
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.medium
     ) {
         Column(
             modifier = Modifier
@@ -111,16 +110,18 @@ private fun PrintPreviewFrame(
                 .semantics { contentDescription = previewCd }
                 .testTag("print_preview_image"),
             shape = shape,
-            color = Color.White,
-            shadowElevation = 4.dp,
-            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)
+            color = if (preview != null) Color.Transparent else Color.White,
+            shadowElevation = 2.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             if (preview != null) {
                 Image(
                     bitmap = preview.bitmap,
                     contentDescription = null,
                     contentScale = ContentScale.FillBounds,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(shape)
                 )
             } else {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -218,14 +219,12 @@ private fun PrintCopiesStepperRow(
 
 @Composable
 private fun CopiesStepperButton(enabled: Boolean, testTag: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
-    IconButton(
+    FilledTonalIconButton(
         onClick = onClick,
         enabled = enabled,
+        shape = RoundedCornerShape(12.dp),
         modifier = Modifier
-            .sizeIn(
-                minWidth = SeniorUiMetrics.MinIconTouchTarget,
-                minHeight = SeniorUiMetrics.MinIconTouchTarget
-            )
+            .size(SeniorUiMetrics.MinIconTouchTarget)
             .testTag(testTag),
         content = icon
     )
@@ -240,25 +239,25 @@ internal fun PrintNegativeRow(isNegative: Boolean, enabled: Boolean, onToggle: (
             .toggleable(
                 value = isNegative,
                 enabled = enabled,
-                role = Role.Checkbox,
+                role = Role.Switch,
                 onValueChange = onToggle
             )
             .testTag("chk_negative"),
-        shape = RoundedCornerShape(SeniorUiMetrics.CardCornerRadius),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Checkbox(checked = isNegative, onCheckedChange = null, enabled = enabled)
             Text(
                 text = stringResource(R.string.print_negative),
                 style = MaterialTheme.typography.titleMedium
             )
+            Switch(checked = isNegative, onCheckedChange = null, enabled = enabled)
         }
     }
 }
