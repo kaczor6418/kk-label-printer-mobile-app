@@ -8,25 +8,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,7 +37,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -162,6 +160,12 @@ private fun EditorScaffoldBody(
 @Composable
 private fun EditorTopBar(onBack: () -> Unit, onGoToPrint: () -> Unit, onOpenSettings: () -> Unit) {
     TopAppBar(
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+            actionIconContentColor = MaterialTheme.colorScheme.onSurface
+        ),
         title = { PrintTopBarButton(onGoToPrint = onGoToPrint) },
         navigationIcon = {
             TopBarIconAction(
@@ -197,24 +201,23 @@ private fun PrintTopBarButton(onGoToPrint: () -> Unit) {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Button(
+        FilledIconButton(
             onClick = onGoToPrint,
             modifier = Modifier
-                .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
-                .heightIn(min = SeniorUiMetrics.MinIconTouchTarget)
-                .testTag("btn_go_to_print")
+                .sizeIn(
+                    minWidth = SeniorUiMetrics.MinIconTouchTarget,
+                    minHeight = SeniorUiMetrics.MinIconTouchTarget
+                )
+                .testTag("btn_go_to_print"),
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            )
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_ui_print),
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(end = 8.dp)
-                    .size(22.dp)
-            )
-            Text(
-                text = stringResource(R.string.action_print),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold
+                contentDescription = stringResource(R.string.action_print),
+                modifier = Modifier.size(26.dp)
             )
         }
     }

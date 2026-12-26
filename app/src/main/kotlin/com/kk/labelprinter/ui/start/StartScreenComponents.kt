@@ -1,6 +1,5 @@
 package com.kk.labelprinter.ui.start
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,14 +12,16 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -50,13 +51,16 @@ internal fun ConnectedPrinterCard(
     detectedSpec: LabelSpec?,
     onDisconnect: () -> Unit
 ) {
-    Surface(
+    ElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("card_connected_printer"),
-        shape = RoundedCornerShape(SeniorUiMetrics.CardCornerRadius),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
     ) {
         Column(
             modifier = Modifier.padding(18.dp),
@@ -173,7 +177,8 @@ internal fun PrimaryHeroButton(text: String, testTag: String, enabled: Boolean, 
             .fillMaxWidth()
             .heightIn(min = SeniorUiMetrics.PrimaryHeroButtonHeight)
             .testTag(testTag),
-        shape = RoundedCornerShape(SeniorUiMetrics.CardCornerRadius),
+        shape = RoundedCornerShape(20.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary
@@ -188,15 +193,19 @@ internal fun PrimaryHeroButton(text: String, testTag: String, enabled: Boolean, 
 
 @Composable
 internal fun SecondaryActionButton(text: String, testTag: String, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(
+    FilledTonalButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = SeniorUiMetrics.MinActionButtonHeight)
             .testTag(testTag),
-        shape = RoundedCornerShape(SeniorUiMetrics.CardCornerRadius),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        shape = RoundedCornerShape(20.dp),
+        elevation = ButtonDefaults.filledTonalButtonElevation(defaultElevation = 1.dp),
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        )
     ) {
         Text(
             text = text,
@@ -214,8 +223,10 @@ internal fun ConnectingIndicatorCard(deviceName: String?) {
     }
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(SeniorUiMetrics.CardCornerRadius),
-        color = MaterialTheme.colorScheme.primaryContainer
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        tonalElevation = 2.dp,
+        shadowElevation = 2.dp
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -234,27 +245,21 @@ internal fun ConnectingIndicatorCard(deviceName: String?) {
 
 @Composable
 internal fun StartErrorBanner(error: StartError, onDismiss: () -> Unit) {
-    val message = when (error) {
-        StartError.BluetoothPermissionRequired -> stringResource(R.string.start_error_bt_permission)
-        StartError.NoUsbPrinterFound -> stringResource(R.string.start_error_usb_not_found)
-        StartError.UsbPermissionDenied -> stringResource(R.string.start_error_usb_permission)
-        StartError.UsbRequiresAdvancedMode -> stringResource(R.string.start_error_usb_advanced_only)
-        StartError.PrinterDisconnected -> stringResource(R.string.start_error_disconnected)
-        is StartError.ConnectionFailed -> stringResource(R.string.start_error_connection_failed, error.reason)
-    }
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("banner_start_error"),
-        shape = RoundedCornerShape(SeniorUiMetrics.CardCornerRadius),
-        color = MaterialTheme.colorScheme.errorContainer
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        tonalElevation = 2.dp,
+        shadowElevation = 2.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = message,
+                text = error.toLocalizedMessage(),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onErrorContainer
             )
@@ -276,4 +281,14 @@ internal fun StartErrorBanner(error: StartError, onDismiss: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun StartError.toLocalizedMessage(): String = when (this) {
+    StartError.BluetoothPermissionRequired -> stringResource(R.string.start_error_bt_permission)
+    StartError.NoUsbPrinterFound -> stringResource(R.string.start_error_usb_not_found)
+    StartError.UsbPermissionDenied -> stringResource(R.string.start_error_usb_permission)
+    StartError.UsbRequiresAdvancedMode -> stringResource(R.string.start_error_usb_advanced_only)
+    StartError.PrinterDisconnected -> stringResource(R.string.start_error_disconnected)
+    is StartError.ConnectionFailed -> stringResource(R.string.start_error_connection_failed, reason)
 }

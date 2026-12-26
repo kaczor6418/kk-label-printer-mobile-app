@@ -61,7 +61,6 @@ import com.kk.labelprinter.engine.model.LabelDraft
 import com.kk.labelprinter.protocol.LabelSpec
 import com.kk.labelprinter.ui.common.localizedDisplayName
 import com.kk.labelprinter.ui.common.resolveLabelComposeShape
-import com.kk.labelprinter.ui.theme.EditorPalette
 import com.kk.labelprinter.ui.theme.SeniorUiMetrics
 
 private const val MIN_INLINE_FONT_SP: Int = 14
@@ -87,7 +86,7 @@ internal fun EditorWorkspaceArea(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(EditorPalette.WorkspaceBackground)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)

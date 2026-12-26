@@ -1,7 +1,6 @@
 package com.kk.labelprinter.ui.editor
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,9 +16,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,8 +39,7 @@ import com.kk.labelprinter.ui.theme.SeniorUiMetrics
 
 private data class ToolbarButtonColors(
     val container: Color,
-    val content: Color,
-    val border: Color
+    val content: Color
 )
 
 private data class ToolbarButtonFrameSpec(
@@ -57,6 +55,7 @@ private data class ToolbarIconButtonSpec(
     val testTag: String
 )
 
+/** Material Design 3 elevated bottom toolbar floating above the IME keyboard. */
 @Composable
 internal fun FloatingEditorToolbar(
     hasDate: Boolean,
@@ -69,15 +68,15 @@ internal fun FloatingEditorToolbar(
         modifier = Modifier
             .fillMaxWidth()
             .imePadding(),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 3.dp,
-        shadowElevation = 8.dp
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 4.dp,
+        shadowElevation = 6.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             ToolbarIconActionButton(
                 spec = ToolbarIconButtonSpec(
@@ -134,14 +133,12 @@ private fun DateToggleToolbarButton(hasDate: Boolean, modifier: Modifier = Modif
     val colors = if (hasDate) {
         ToolbarButtonColors(
             container = EditorPalette.DestructiveRed,
-            content = EditorPalette.OnDestructiveRed,
-            border = EditorPalette.DestructiveRed
+            content = EditorPalette.OnDestructiveRed
         )
     } else {
         ToolbarButtonColors(
-            container = MaterialTheme.colorScheme.surface,
-            content = MaterialTheme.colorScheme.onSurface,
-            border = MaterialTheme.colorScheme.outline
+            container = MaterialTheme.colorScheme.surfaceContainerLowest,
+            content = MaterialTheme.colorScheme.onSurface
         )
     }
     val label = stringResource(if (hasDate) R.string.action_remove_date else R.string.action_add_date)
@@ -160,14 +157,12 @@ private fun ToolbarIconActionButton(spec: ToolbarIconButtonSpec, modifier: Modif
     val colors = if (spec.selected) {
         ToolbarButtonColors(
             container = MaterialTheme.colorScheme.primaryContainer,
-            content = MaterialTheme.colorScheme.onPrimaryContainer,
-            border = MaterialTheme.colorScheme.primary
+            content = MaterialTheme.colorScheme.onPrimaryContainer
         )
     } else {
         ToolbarButtonColors(
-            container = MaterialTheme.colorScheme.surface,
-            content = MaterialTheme.colorScheme.onSurface,
-            border = MaterialTheme.colorScheme.outline
+            container = MaterialTheme.colorScheme.surfaceContainerLowest,
+            content = MaterialTheme.colorScheme.onSurface
         )
     }
 
@@ -187,30 +182,30 @@ private fun ToolbarButtonFrame(
     onClick: () -> Unit,
     icon: @Composable () -> Unit
 ) {
-    OutlinedButton(
+    FilledTonalButton(
         onClick = onClick,
         modifier = modifier
             .widthIn(min = SeniorUiMetrics.MinIconTouchTarget)
             .heightIn(min = SeniorUiMetrics.MinActionButtonHeight)
             .testTag(spec.testTag),
-        shape = RoundedCornerShape(12.dp),
-        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-        colors = ButtonDefaults.outlinedButtonColors(
+        shape = RoundedCornerShape(16.dp),
+        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+        elevation = ButtonDefaults.filledTonalButtonElevation(defaultElevation = 1.dp),
+        colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = spec.colors.container,
             contentColor = spec.colors.content
-        ),
-        border = BorderStroke(1.5.dp, spec.colors.border)
+        )
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             icon()
             Text(
                 text = spec.label,
                 fontSize = 13.sp,
                 lineHeight = 15.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
