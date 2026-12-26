@@ -1,152 +1,208 @@
-# KK Label Printer
+# Etykier
 
-Prosta, działająca w 100% lokalnie (bez chmury i kont) aplikacja na **Androida** do projektowania i drukowania etykiet na drukarkach termicznych **Niimbot B1 (203 DPI)** oraz **Niimbot B1 Pro (300 DPI)**.
+**Nowoczesna, w 100% lokalna aplikacja Android do projektowania i drukowania etykiet na drukarkach termicznych Niimbot B1 (203 DPI) oraz Niimbot B1 Pro (300 DPI).**
 
-Zaprojektowana przede wszystkim z myślą o **etykietowaniu domowych przetworów oraz żywności do mrożenia**, z dużym, czytelnym i przyjaznym interfejsem **dostosowanym dla osób starszych (seniorów)**.
-
----
-
-## Najważniejsze funkcje aplikacji
-
-- **Tryb Prosty (domyślny — idealny dla seniorów):**
-  - Łączenie z drukarką przez **Bluetooth** (BLE GATT z fallbackiem Classic SPP).
-  - Automatyczne wykrywanie rozmiaru etykiety przez **RFID** (z blokadą pomyłkowej zmiany rozmiaru) lub prosty wybór z listy, jeśli rolka nie ma RFID.
-  - Automatyczne wyśrodkowanie tekstu i jednej z **>= 48 wbudowanych czarno-białych ikon żywności** (owoce, warzywa, grzyby, mięso, ryby, zupy, słoiki, mrożenie).
-  - Dodawanie/usuwanie dzisiejszej daty jednym kliknięciem (w lewym dolnym rogu na prostokątach/kwadratach oraz **wygiętej po dolnym łuku** na etykietach okrągłych).
-  - Domyślna czcionka **Atkinson Hyperlegible** (stworzona dla seniorów i słabowidzących, pełne polskie znaki `ąćęłńóśźż`).
-  - Wybór liczby kopii (`- / input / +`), tryb **Negatyw** oraz przełączanie języka **Polski / English**.
-- **Tryb Zaawansowany (włączany w Ustawieniach):**
-  - Dodatkowo połączenie po **kablu USB-C (OTG)**.
-  - Dodawanie zdjęcia z **galerii telefonu** (konwersja do skali szarości + dithering Floyd-Steinberg, skalowanie, 4 kierunki przesuwania o konfigurowalny skok w `px`).
-  - Swobodne przesuwanie tekstu, wybór czcionki (5 krojów), rozmiaru, pogrubienia, kursywy i podkreślenia.
-  - Konfiguracja kolejności i separatora daty oraz gęstości druku (`1–5`).
-  - **Galeria zapisanych szablonów** (sztywnych i odpornych na zmiany Ustawień), gdzie szablony niepasujące do bieżącej etykiety są wyszarzone na samym końcu listy.
+Zaprojektowana przede wszystkim do **etykietowania domowych przetworów oraz żywności do mrożenia**. Łączy nowoczesną, lekką estetykę **Google Material Design 3** (motyw Jasny / Ciemny / Systemowy) z prostym przepływem ekranów i wysokim kontrastem **WCAG AAA**, dzięki czemu jest wygodna zarówno dla młodszych użytkowników, jak i dla osób starszych — bez kont, bez chmury i bez reklam.
 
 ---
 
-## Struktura projektu
+## Spis treści
+
+- [Dostępne funkcje](#dostępne-funkcje)
+- [Architektura i struktura projektu](#architektura-i-struktura-projektu)
+- [Stack technologiczny](#stack-technologiczny)
+- [Wymagania i konfiguracja środowiska](#wymagania-i-konfiguracja-środowiska)
+- [Budowanie, testy i instalacja](#budowanie-testy-i-instalacja)
+- [Tryb wirtualnej drukarki (Debug Demo)](#tryb-wirtualnej-drukarki-debug-demo)
+- [Dostępne skrypty](#dostępne-skrypty)
+- [Credits i podziękowania (Open Source)](#credits-i-podziękowania-open-source)
+
+---
+
+## Dostępne funkcje
+
+### Tryb Prosty (domyślny)
+- **Łączność Bluetooth bez konfiguracji:** obsługa **BLE GATT** z automatycznym fallbackiem na **Classic Bluetooth SPP (RFCOMM)** dla dwumodowych drukarek Niimbot B1 / B1 Pro oraz aktywny monitoring zerwania połączenia z bezpiecznym powrotem do ekranu startowego.
+- **Automatyczne wykrywanie etykiety (RFID) + ręczny wybór:** odczyt rozmiaru rolki z chipu RFID (z blokadą przypadkowej zmiany) lub wybór z katalogu **11 obsługiwanych rozmiarów** (prostokątne, kwadratowe i okrągłe) z ikonami kształtu.
+- **Inteligentny Edytor WYSIWYG:**
+  - Automatyczne wyśrodkowanie tekstu oraz **71 wbudowanych czarno-białych ikon żywności** w 6 kategoriach (*Owoce, Warzywa, Mięso i ryby, Zupy i dania, Nabiał i wypieki, Zioła i miód*) z grupowym centrowaniem `[Tekst + Ikona]`.
+  - Pływający pasek narzędzi unoszący się nad klawiaturą ekranową (IME).
+  - Dodawanie i usuwanie bieżącej daty jednym kliknięciem — w lewym dolnym rogu na etykietach prostokątnych/kwadratowych oraz **wygiętej po dolnym łuku** na etykietach okrągłych.
+  - Czytelna czcionka domyślna **Atkinson Hyperlegible** (zaprojektowana dla maksymalnej czytelności, pełny zestaw polskich znaków `ąćęłńóśźżĄĆĘŁŃÓŚŹŻ`).
+- **Ekran Druku 1:1:**
+  - Dokładny podgląd wydruku (z przycinaniem do fizycznej szerokości głowicy `384 px` / `567 px`).
+  - Wybór liczby kopii (`- / pole tekstowe / +`, zakres `1–99`), przełącznik **Negatyw** (inwersja wyłącznie wewnątrz kształtu etykiety), blokada wydruku pustej etykiety oraz modal postępu z możliwością anulowania.
+- **Personalizacja bez przeładowywania ekranu:**
+  - Natychmiastowe przełączanie języka **Polski / English** w miejscu (bez mignięcia ekranu).
+  - Wybór motywu **Jasny / Ciemny / Systemowy** (Edge-to-Edge Material Design 3).
+  - Natychmiastowy zapis zmian w Ustawieniach (Jetpack DataStore) bez utraty aktualnie edytowanego projektu.
+
+### Tryb Zaawansowany (włączany w Ustawieniach)
+- **Drukowanie po kablu USB-C (OTG):** obsługa szeregowych adapterów USB dla drukarek Niimbot.
+- **Zdjęcia z galerii telefonu:** import przez Android Photo Picker, konwersja do skali szarości z **ditheringiem Floyd-Steinberg (1-bit)**, skalowanie, wyśrodkowanie, dopasowanie do etykiety oraz precyzyjne przesuwanie w 4 kierunkach o konfigurowalny skok (`px`).
+- **Pełne formatowanie tekstu:** swobodne przesuwanie tekstu palcem po etykiecie, wybór jednej z **5 wbudowanych czcionek**, zmiana rozmiaru (`8–72 pt`) oraz stylów **`B` / `I` / `U`**.
+- **Galeria zapisanych szablonów (Room):**
+  - Zapisywanie gotowych etykiet jako „zamrożonych” szablonów (zmiany domyślnych ustawień nie psują wcześniej zapisanych projektów).
+  - Automatyczne odświeżanie daty do dzisiejszej przy wczytywaniu szablonu z datą do edycji lub druku.
+  - Czytelny podział na szablony pasujące do obecnej rolki oraz wyszarzoną sekcję *„Elementy niepasujące do etykiety”* na dole listy.
+- **Dodatkowe parametry druku i daty:** kolejność daty (`DD-MM-RRRR`, `RRRR-MM-DD`, `MM-DD-RRRR`), separator (`-`, `.`, `/`, spacja) oraz intensywność wydruku (`1–5`).
+
+---
+
+## Architektura i struktura projektu
+
+Projekt ma architekturę wielomodułową z czystym rozdziałem warstwy protokołu, silnika renderowania i UI Androida:
 
 ```text
 kk-label-printer-mobile-app/
-├── README.md                       # Ten plik (instrukcja uruchomienia i obsługi)
-├── APPLICATION_DESCRIPTION.md      # Jednoznaczna specyfikacja funkcjonalna i architektoniczna
-├── AGENTS.md                       # Nadrzędne zasady dla agentów AI (TDD, Clean Code, master)
-├── PROGRESS.md                     # Rejestr 12 checkpointów (CP-01..CP-12) i stan wznawiania
+├── niimbot-protocol/             # Czysty moduł Kotlin/JVM: port protokołu Niimbot B1 (203 DPI) i B1 Pro (300 DPI)
+├── label-engine/                 # Czysty moduł Kotlin/JVM: geometria etykiet, centrowanie, data po łuku, dithering 1-bit
+├── app/                          # Moduł Android: Jetpack Compose (M3), BLE/SPP/USB, Room, DataStore, i18n PL/EN
+│   ├── src/main/                 # Kod produkcyjny aplikacji Etykier
+│   ├── src/debug/                # Debug-only wirtualna drukarka (--ez demo_printer true)
+│   ├── src/release/              # No-op dla buildów release (zero kodu demo w APK dystrybucyjnym)
+│   └── src/test/                 # Testy jednostkowe, Robolectric Compose UI, WCAG AAA i End-to-End (188 testów)
 ├── scripts/
-│   ├── verify-checkpoint.sh        # Bramka jakości: testy + ktlint + detekt + lint + APK
-│   └── build_app_workflow.py       # Skrypt Python orkiestrujący agenty AI (Implementer + Reviewer)
-├── .agents/skills/                 # Modułowe instrukcje (SKILL-e) ładowane przez agenty na żądanie
-├── niimbot-protocol/               # Moduł JVM Kotlin: port MultiMote/niimbluelib (B1 i B1 Pro)
-├── label-engine/                   # Moduł JVM Kotlin: geometria etykiet, centrowanie, dithering
-└── app/                            # Moduł Android: Jetpack Compose (Material 3), BLE/USB, Room, DataStore
+│   ├── verify-checkpoint.sh      # Bramka jakości: testy + ktlint + detekt + Android Lint + APK
+│   └── build_app_workflow.py     # Orkiestrator agentów AI (Implementer + Code Reviewer)
+├── .agents/skills/               # Specjalistyczne instrukcje (SKILL-e) dla agentów AI (w tym ux-material3-auditor)
+├── APPLICATION_DESCRIPTION.md    # Kompletna specyfikacja funkcjonalna i architektoniczna
+├── UX_AUDIT.md                   # Raport audytu wizualnego UX / Material Design 3
+├── AGENTS.md                     # Zasady pracy agentów AI (TDD, Clean Code, master)
+└── PROGRESS.md                   # Rejestr checkpointów projektu (CP-01..CP-20)
 ```
 
 ---
 
-## Czego potrzebujesz, aby zbudować i uruchomić projekt
+## Stack technologiczny
 
-### 1. Wymagane narzędzia na komputerze
+| Warstwa | Technologia / Biblioteka |
+| :--- | :--- |
+| **Język** | Kotlin `2.0.21` (JVM 17 / JDK 21) |
+| **UI & Design System** | Jetpack Compose (BOM `2024.10.01`), **Material Design 3**, Edge-to-Edge |
+| **Nawigacja i stan** | Navigation Compose `2.8.5`, Lifecycle ViewModel + `StateFlow`, Kotlin Coroutines `1.9.0` |
+| **Trwałość danych** | Room `2.6.1` (KSP) dla szablonów Galerii, Jetpack DataStore Preferences `1.1.1` dla Ustawień |
+| **Komunikacja sprzętowa** | Android BLE GATT, Classic Bluetooth RFCOMM (SPP), [`usb-serial-for-android`](https://github.com/mik3y/usb-serial-for-android) `3.8.0` |
+| **Protokół drukarki** | Własny port Kotlin/JVM (`:niimbot-protocol`) na bazie `MultiMote/niimbluelib` |
+| **Silnik graficzny** | Własny moduł `:label-engine` + Android Canvas / StaticLayout / 1-bit Floyd-Steinberg dithering |
+| **Budowanie** | Gradle `8.11.1`, Android Gradle Plugin `8.7.3`, Version Catalog (`gradle/libs.versions.toml`) |
+| **Jakość kodu** | `ktlint` (`12.1.2`), `Detekt` (`1.23.7`), Android Lint |
+| **Testowanie** | JUnit 4, Robolectric `4.14.1` (GraphicsMode NATIVE), Compose UI Test, MockK `1.13.13`, Turbine `1.2.0` |
+| **Platforma docelowa** | Android `8.0+` (`minSdk = 26`, `targetSdk = 35`, `compileSdk = 35`) |
 
-1. **Java JDK 21 (lub JDK 17)** — Gradle 8.x oraz Android Gradle Plugin wymagają wersji LTS (JDK 17 lub 21; wersje 22+ jak JDK 27 nie są wspierane przez Gradle 8).
-2. **Android SDK** w katalogu `~/Android/Sdk` z zainstalowanymi komponentami:
+---
+
+## Wymagania i konfiguracja środowiska
+
+### 1. Wymagane narzędzia
+1. **Java JDK 21 (lub JDK 17 LTS)** — Gradle 8.x oraz AGP 8.7 wymagają wersji LTS (JDK 17 lub 21).
+2. **Android SDK** (`ANDROID_HOME=~/Android/Sdk`) z komponentami:
    - `platforms;android-35`
    - `build-tools;35.0.0`
    - `platform-tools` (`adb`)
-3. **Git** oraz **Python 3.10+** (do skryptu orkiestracji agentów AI).
-4. *(Opcjonalnie, bardzo polecane)* **`scrcpy`** — podgląd ekranu fizycznego telefonu Android na monitorze komputera podczas testów druku Bluetooth/USB (emulator nie obsługuje fizycznego Bluetootha ani USB OTG).
+3. **Git** oraz **Python 3.10+** (do skryptu orkiestracji `scripts/build_app_workflow.py`).
+4. *(Opcjonalnie)* **`scrcpy`** — podgląd ekranu fizycznego telefonu na monitorze podczas testów druku BT/USB.
 
-### 2. Szybka instalacja na Arch Linux
+### 2. Szybka konfiguracja na Arch Linux
 
 ```bash
-# 1. Java 21 (LTS), narzędzia adb i reguły USB oraz scrcpy
+# Java 21 LTS, adb, reguły udev dla urządzeń Android/USB oraz scrcpy
 sudo pacman -S jdk21-openjdk android-tools android-udev scrcpy
 sudo archlinux-java set java-21-openjdk
 
-# 2. Oficjalny Android CLI i pobranie Android SDK do ~/Android/Sdk (na partycji /home)
+# Instalacja Android CLI i pobranie Android SDK do ~/Android/Sdk
 curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
 ~/.local/bin/android sdk install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 ```
 
-Dodaj zmienne środowiskowe do `~/.bashrc` lub `~/.zshrc`:
+Zmienne środowiskowe (`~/.bashrc` lub `~/.zshrc`):
 ```bash
 export ANDROID_HOME="$HOME/Android/Sdk"
 export PATH="$PATH:$HOME/.local/bin:$ANDROID_HOME/platform-tools"
 ```
 
-*(Alternatywnie zamiast kroku 2 możesz uruchomić **Android Studio** i przejść początkowy kreator „Standard Setup”, który również pobierze SDK do `~/Android/Sdk`.)*
-
 ---
 
-## Jak zbudować, przetestować i zainstalować aplikację na telefonie
+## Budowanie, testy i instalacja
 
-Po zrealizowaniu checkpointów projektu (gdy istnieje już `./gradlew`):
-
-### 1. Uruchomienie wszystkich testów i kontroli jakości
+### 1. Testy i analiza statyczna
 ```bash
-# Pełna weryfikacja (testy wszystkich modułów + ktlint + detekt + Android Lint + budowa APK):
+# Pełna weryfikacja wszystkich 3 modułów (testy + ktlint + detekt + Android Lint + APK):
 ./scripts/verify-checkpoint.sh
 
-# Szybka weryfikacja tylko jednego modułu (ok. 2–3 sekundy):
-./scripts/verify-checkpoint.sh --fast :niimbot-protocol
-./scripts/verify-checkpoint.sh --fast :label-engine
+# Ręczne uruchomienie testów i narzędzi jakości dla :app:
+./gradlew :app:ktlintCheck :app:detekt :app:testDebugUnitTest :app:lintDebug
+
+# Automatyczne formatowanie kodu (ktlint):
+./gradlew ktlintFormat
 ```
 
-### 2. Zbudowanie pliku instalacyjnego `.apk`
+### 2. Budowanie plików instalacyjnych `.apk`
 ```bash
 # Wariant deweloperski (debug):
 ./gradlew :app:assembleDebug
 
-# Wariant dystrybucyjny (podpisany release dla telefonów domowników):
+# Wariant dystrybucyjny (podpisany release):
 ./gradlew :app:assembleRelease
 ```
-Gotowe pliki pojawią się w:
+
+Wygenerowane pliki APK znajdziesz w:
 - `app/build/outputs/apk/debug/app-debug.apk`
 - `app/build/outputs/apk/release/app-release.apk`
 
-> **Podpis wariantu `release` (ostrzeżenie bezpieczeństwa):** Konfiguracja `signingConfigs.release` w [app/build.gradle.kts](./app/build.gradle.kts) odczytuje klucz kolejno ze zmiennych środowiskowych (`KK_RELEASE_STORE_FILE`, `KK_RELEASE_STORE_PASSWORD`, `KK_RELEASE_KEY_ALIAS`, `KK_RELEASE_KEY_PASSWORD`), z lokalnego pliku `keystore.properties` (ignorowanego przez Git), a w razie ich braku używa lokalnego klucza dystrybucyjnego lub klucza `debug` jako fallbacku, aby `app-release.apk` był zawsze instalowalny. **Przed ewentualną publikacją poza domem (np. Google Play) wygeneruj własny prywatny klucz i nie używaj domyślnych haseł ani klucza `debug`.**
+> **Podpisywanie wariantu `release`:** `signingConfigs.release` w [app/build.gradle.kts](./app/build.gradle.kts) odczytuje dane klucza kolejno ze zmiennych środowiskowych (`KK_RELEASE_STORE_FILE`, `KK_RELEASE_STORE_PASSWORD`, `KK_RELEASE_KEY_ALIAS`, `KK_RELEASE_KEY_PASSWORD`), następnie z lokalnego pliku `keystore.properties` (ignorowanego przez Git), a w razie ich braku używa lokalnego keystore lub klucza `debug` jako fallbacku. **Przed publikacją poza własnym użytkiem wygeneruj własny prywatny keystore i nie używaj domyślnych haseł.**
 
-### 3. Instalacja na telefonie z Androidem i podgląd na żywo
-1. Na telefonie włącz **Opcje programisty -> Debugowanie USB** i podepnij go kablem USB do komputera.
-2. Zainstaluj aplikację komendą:
-   ```bash
-   adb devices
-   adb install -r app/build/outputs/apk/debug/app-debug.apk
-   ```
-3. *(Opcjonalnie)* Wyświetl ekran telefonu na monitorze komputera:
-   ```bash
-   scrcpy
-   ```
-*(Możesz też po prostu skopiować plik `.apk` na telefon i otworzyć go w menedżerze plików Androida.)*
+### 3. Instalacja na telefonie przez USB (`adb`)
+```bash
+adb devices
+./gradlew :app:installDebug
+# lub dla wersji release:
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
 
 ---
 
-## Jak korzystać ze skryptów uruchamiających agenty AI
+## Tryb wirtualnej drukarki (Debug Demo)
 
-Projekt jest podzielony na **12 atomowych checkpointów (`CP-01` .. `CP-12`)** opisanych w pliku [PROGRESS.md](./PROGRESS.md). Zamiast prowadzić jedną gigantyczną rozmowę (która zużywa ogromne ilości tokenów), uruchamiasz przygotowany skrypt orkiestracji [scripts/build_app_workflow.py](./scripts/build_app_workflow.py) przez narzędzie **`run_workflow`** w Antigravity.
+Aby przetestować pełny przepływ wszystkich 5 ekranów (Start, Edytor, Druk, Galeria, Ustawienia) **bez fizycznej drukarki Niimbot**, wariant `debug` udostępnia wirtualną drukarkę `Niimbot B1 (Demo)` aktywowaną wyłącznie przez flagę uruchomieniową `adb`:
 
-### Jak działa `scripts/build_app_workflow.py`?
-1. **Świeży kontekst na każdy checkpoint:** Każdy z `CP-01..CP-12` startuje w nowym, czystym agencie (brak „kuli śnieżnej” historii rozmowy — oszczędność ~70–85% tokenów).
-2. **Podział zadań na tańszy (`flash`) i mocniejszy (`pro`) model:**
-   - Prostsze/schematyczne checkpointy (`CP-01`, `CP-06`, `CP-08`, `CP-09`, `CP-11`, `CP-12`) realizuje szybki i tani model **`flash`**.
-   - Trudne checkpointy algorytmiczne i sprzętowe (`CP-02`, `CP-03`, `CP-04`, `CP-05`, `CP-07`, `CP-10`) realizuje model **`pro`**.
-3. **Automatyczne niezależne Code Review:** Po przejściu `./scripts/verify-checkpoint.sh` niezależny agent **Reviewer** (domyślnie `pro`) przegląda wyłącznie `git diff --cached` pod kątem czytelności, wydajności i zgodności ze specyfikacją. Zgłoszone błędy blokujące trafiają z powrotem do poprawy przed commitem. Świadome obejścia sprzętu/API są akceptowane, jeśli mają komentarz `// WORKAROUND(<kontekst>): <powód>`.
-4. **Automatyczna eskalacja (`flash` -> `pro`):** Jeśli `flash` utknie na implementacji lub poprawkach po review, skrypt automatycznie przełącza ten jeden etap na `pro`.
-5. **Bezstratne wznawianie:** Przed każdym krokiem skrypt sprawdza [PROGRESS.md](./PROGRESS.md) — wszystkie checkpointy oznaczone jako `[x]` pomija z kosztem **0 tokenów**.
+```bash
+adb shell am start -n com.kk.labelprinter/.MainActivity --ez demo_printer true
+```
 
-### Przykłady uruchomienia (wpisz w czacie Antigravity)
+*(Kod wirtualnej drukarki znajduje się wyłącznie w `app/src/debug/` i nie jest kompilowany do pakietów `release`.)*
 
-- **Testowe uruchomienie tylko pierwszego checkpointu (`CP-01`):**
-  > *„Uruchom workflow `scripts/build_app_workflow.py` z parametrem `stop_after="CP-01"`”*
-- **Zbudowanie całej aplikacji (lub wznowienie od ostatniego przerwanego checkpointu):**
-  > *„Uruchom cały workflow `scripts/build_app_workflow.py`”*
-- **Uruchomienie tylko wybranych checkpointów:**
-  > *„Uruchom workflow `scripts/build_app_workflow.py` z parametrem `only=["CP-02", "CP-03"]`”*
-- **Tryb maksymalnej oszczędności tokenów (Code Reviewer również na modelu `flash`):**
-  > *„Uruchom workflow `scripts/build_app_workflow.py` z parametrem `review_model="flash"`”*
+---
 
-### Jak śledzić postęp pracy agentów?
-- Otwórz plik [PROGRESS.md](./PROGRESS.md) — zawiera aktualną checklistę `[x]` / `[ ]` oraz notatki `Active Session Handoff`.
-- W terminalu sprawdź historię commitów na gałęzi `master`:
-  ```bash
-  git log --oneline
-  ```
+## Dostępne skrypty
+
+| Skrypt | Opis i użycie |
+| :--- | :--- |
+| [`scripts/verify-checkpoint.sh`](./scripts/verify-checkpoint.sh) | Główna bramka jakości (CI lokalne): uruchamia testy jednostkowe/UI, `ktlintCheck`, `detekt`, `lintDebug` oraz buduje `assembleDebug`. Obsługuje tryb szybki dla pojedynczego modułu: `./scripts/verify-checkpoint.sh --fast :niimbot-protocol` lub `./scripts/verify-checkpoint.sh --fast :label-engine`. |
+| [`scripts/build_app_workflow.py`](./scripts/build_app_workflow.py) | Skrypt Python orkiestrujący autonomiczny cykl budowania checkpointów przez agenty AI (świeży kontekst na checkpoint, podział modeli `flash` / `pro`, automatyczne niezależne Code Review na `git diff --cached`, eskalacja przy błędach oraz bezstratne wznawianie z `PROGRESS.md`). |
+
+Przykłady wywołania orkiestratora w Antigravity:
+- `Uruchom workflow scripts/build_app_workflow.py z parametrem stop_after="CP-01"`
+- `Uruchom workflow scripts/build_app_workflow.py z parametrem only=["CP-02", "CP-03"]`
+- `Uruchom cały workflow scripts/build_app_workflow.py`
+
+---
+
+## Credits i podziękowania (Open Source)
+
+Aplikacja **Etykier** powstała dzięki pracy społeczności Open Source — szczególne podziękowania należą się autorom poniższych projektów:
+
+- **[MultiMote — `niimbluelib`](https://github.com/MultiMote/niimbluelib)**  
+  Ogromne podziękowania dla **MultiMote** za inżynierię wsteczną i udostępnienie referencyjnej biblioteki TypeScript `niimbluelib`. Moduł `:niimbot-protocol` w niniejszym projekcie jest czystym portem Kotlin/JVM opartym na protokole, strukturach pakietów (`0x55 0x55 .. 0xAA 0xAA`, XOR checksum), kodowaniu wierszy bitmap, obsłudze RFID oraz sekwencjach druku opracowanych w `niimbluelib` dla drukarek Niimbot B1 i B1 Pro.
+- **[mik3y — `usb-serial-for-android`](https://github.com/mik3y/usb-serial-for-android)**  
+  Biblioteka sterowników USB Serial (MIT) wykorzystana do obsługi połączeń kablowych USB OTG.
+- **Zestawy otwartych ikon wektorowych (71 ikon żywności):**
+  - [Fluent Emoji High Contrast](https://github.com/microsoft/fluentui-emoji) (Microsoft, MIT)
+  - [Game-Icons.net](https://game-icons.net/) (CC BY 3.0)
+  - [IconPark Outline](https://github.com/bytedance/IconPark) (ByteDance, Apache 2.0)
+  - [Tabler Icons](https://tabler.io/icons) (MIT)
+  - [Material Design Icons (`@mdi/svg`)](https://pictogrammers.com/library/mdi/) (Apache 2.0)
+- **Czcionki na licencji SIL Open Font License (OFL):**
+  - **Atkinson Hyperlegible** (Braille Institute)
+  - **Roboto**, **Nunito**, **Merriweather**, **Patrick Hand** (Google Fonts)
+- **Google Android Jetpack & Material Design 3** ([m3.material.io](https://m3.material.io/)) — wytyczne projektowe, komponenty Compose oraz narzędzia programistyczne.
