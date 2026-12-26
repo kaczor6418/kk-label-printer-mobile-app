@@ -7,6 +7,7 @@ import com.kk.labelprinter.engine.model.AppSettings
 import com.kk.labelprinter.engine.model.DateOrder
 import com.kk.labelprinter.engine.model.DateSeparator
 import com.kk.labelprinter.engine.model.FontFamilyId
+import com.kk.labelprinter.engine.model.LabelDraft
 import com.kk.labelprinter.engine.model.OffsetPx
 import com.kk.labelprinter.protocol.LabelSpec
 import com.kk.labelprinter.protocol.PrinterModel
