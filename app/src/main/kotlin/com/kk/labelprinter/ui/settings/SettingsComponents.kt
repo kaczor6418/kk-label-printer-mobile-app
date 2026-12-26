@@ -41,6 +41,7 @@ import com.kk.labelprinter.R
 import com.kk.labelprinter.engine.model.AppLanguage
 import com.kk.labelprinter.engine.model.DateOrder
 import com.kk.labelprinter.engine.model.DateSeparator
+import com.kk.labelprinter.engine.model.ThemeMode
 import com.kk.labelprinter.ui.theme.SeniorUiMetrics
 
 @Composable
@@ -67,6 +68,42 @@ internal fun LanguageSelectorSection(selectedLanguage: AppLanguage, onSelectLang
                 testTag = "btn_lang_en",
                 modifier = Modifier.weight(1f),
                 onClick = { onSelectLanguage(AppLanguage.ENGLISH) }
+            )
+        }
+    }
+}
+
+@Composable
+internal fun ThemeSelectorSection(selectedTheme: ThemeMode, onSelectTheme: (ThemeMode) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.settings_theme),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            LanguageChoiceButton(
+                label = stringResource(R.string.theme_light),
+                selected = selectedTheme == ThemeMode.LIGHT,
+                testTag = "btn_theme_light",
+                modifier = Modifier.weight(1f),
+                onClick = { onSelectTheme(ThemeMode.LIGHT) }
+            )
+            LanguageChoiceButton(
+                label = stringResource(R.string.theme_dark),
+                selected = selectedTheme == ThemeMode.DARK,
+                testTag = "btn_theme_dark",
+                modifier = Modifier.weight(1f),
+                onClick = { onSelectTheme(ThemeMode.DARK) }
+            )
+            LanguageChoiceButton(
+                label = stringResource(R.string.theme_system),
+                selected = selectedTheme == ThemeMode.SYSTEM,
+                testTag = "btn_theme_system",
+                modifier = Modifier.weight(1f),
+                onClick = { onSelectTheme(ThemeMode.SYSTEM) }
             )
         }
     }

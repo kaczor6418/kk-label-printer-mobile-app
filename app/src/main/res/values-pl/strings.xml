@@ -110,6 +110,10 @@
     <!-- Ekran ustawień -->
     <string name="title_settings">Ustawienia</string>
     <string name="settings_language">Język aplikacji</string>
+    <string name="settings_theme">Motyw</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_dark">Ciemny</string>
+    <string name="theme_system">Systemowy</string>
     <string name="language_polish">Polski</string>
     <string name="language_english">English</string>
     <string name="settings_default_font_size">Domyślna wielkość czcionki</string>

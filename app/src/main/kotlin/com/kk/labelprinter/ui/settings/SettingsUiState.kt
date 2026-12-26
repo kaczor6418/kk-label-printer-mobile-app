@@ -5,6 +5,7 @@ import com.kk.labelprinter.engine.model.AppSettings
 import com.kk.labelprinter.engine.model.DateOrder
 import com.kk.labelprinter.engine.model.DateSeparator
 import com.kk.labelprinter.engine.model.FontFamilyId
+import com.kk.labelprinter.engine.model.ThemeMode
 
 /** Holds a validated numeric text field buffer alongside its error state. */
 data class NumericInputState(
@@ -22,6 +23,8 @@ data class SettingsUiState(
 /** Explicit user intents emitted from [SettingsScreen]. */
 sealed interface SettingsAction {
     data class SelectLanguage(val language: AppLanguage) : SettingsAction
+
+    data class SelectThemeMode(val themeMode: ThemeMode) : SettingsAction
 
     data class UpdateFontSizeInput(val rawText: String) : SettingsAction
 

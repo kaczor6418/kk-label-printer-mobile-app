@@ -14,6 +14,7 @@ import com.kk.labelprinter.engine.model.AppSettings
 import com.kk.labelprinter.engine.model.DateOrder
 import com.kk.labelprinter.engine.model.DateSeparator
 import com.kk.labelprinter.engine.model.FontFamilyId
+import com.kk.labelprinter.engine.model.ThemeMode
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,11 @@ interface AppSettingsRepository {
 
     /** Persists the selected [language] immediately. */
     suspend fun setLanguage(language: AppLanguage)
+
+    /** Persists the selected [themeMode] immediately. */
+    suspend fun setThemeMode(themeMode: ThemeMode) {
+        updateSettings { it.copy(themeMode = themeMode) }
+    }
 
     /** Persists [fontSizePt] (valid range `8..72`) immediately. */
     suspend fun setDefaultFontSizePt(fontSizePt: Int)
@@ -77,44 +83,48 @@ class DataStoreAppSettingsRepository(
         .map { prefs -> prefs.toAppSettings() }
 
     override suspend fun setLanguage(language: AppLanguage) {
-        writePreference(AppSettingsPreferenceKeys.LANGUAGE, language.tag)
+        dataStore.writePreference(ioDispatcher, AppSettingsPreferenceKeys.LANGUAGE, language.tag)
+    }
+
+    override suspend fun setThemeMode(themeMode: ThemeMode) {
+        dataStore.writePreference(ioDispatcher, AppSettingsPreferenceKeys.THEME_MODE, themeMode.name)
     }
 
     override suspend fun setDefaultFontSizePt(fontSizePt: Int) {
         require(fontSizePt in AppSettings.MIN_FONT_SIZE_PT..AppSettings.MAX_FONT_SIZE_PT) {
             "defaultFontSizePt must be in ${AppSettings.MIN_FONT_SIZE_PT}..${AppSettings.MAX_FONT_SIZE_PT}"
         }
-        writePreference(AppSettingsPreferenceKeys.DEFAULT_FONT_SIZE_PT, fontSizePt)
+        dataStore.writePreference(ioDispatcher, AppSettingsPreferenceKeys.DEFAULT_FONT_SIZE_PT, fontSizePt)
     }
 
     override suspend fun setDefaultFontFamily(fontFamily: FontFamilyId) {
-        writePreference(AppSettingsPreferenceKeys.DEFAULT_FONT_FAMILY, fontFamily.name)
+        dataStore.writePreference(ioDispatcher, AppSettingsPreferenceKeys.DEFAULT_FONT_FAMILY, fontFamily.name)
     }
 
     override suspend fun setAdvancedMode(enabled: Boolean) {
-        writePreference(AppSettingsPreferenceKeys.ADVANCED_MODE, enabled)
+        dataStore.writePreference(ioDispatcher, AppSettingsPreferenceKeys.ADVANCED_MODE, enabled)
     }
 
     override suspend fun setImageNudgeStepPx(stepPx: Int) {
         require(stepPx in AppSettings.MIN_IMAGE_NUDGE_STEP_PX..AppSettings.MAX_IMAGE_NUDGE_STEP_PX) {
             "imageNudgeStepPx must be in ${AppSettings.MIN_IMAGE_NUDGE_STEP_PX}..${AppSettings.MAX_IMAGE_NUDGE_STEP_PX}"
         }
-        writePreference(AppSettingsPreferenceKeys.IMAGE_NUDGE_STEP_PX, stepPx)
+        dataStore.writePreference(ioDispatcher, AppSettingsPreferenceKeys.IMAGE_NUDGE_STEP_PX, stepPx)
     }
 
     override suspend fun setDateOrder(dateOrder: DateOrder) {
-        writePreference(AppSettingsPreferenceKeys.DATE_ORDER, dateOrder.name)
+        dataStore.writePreference(ioDispatcher, AppSettingsPreferenceKeys.DATE_ORDER, dateOrder.name)
     }
 
     override suspend fun setDateSeparator(dateSeparator: DateSeparator) {
-        writePreference(AppSettingsPreferenceKeys.DATE_SEPARATOR, dateSeparator.name)
+        dataStore.writePreference(ioDispatcher, AppSettingsPreferenceKeys.DATE_SEPARATOR, dateSeparator.name)
     }
 
     override suspend fun setPrintDensity(density: Int) {
         require(density in AppSettings.MIN_PRINT_DENSITY..AppSettings.MAX_PRINT_DENSITY) {
             "printDensity must be in ${AppSettings.MIN_PRINT_DENSITY}..${AppSettings.MAX_PRINT_DENSITY}"
         }
-        writePreference(AppSettingsPreferenceKeys.PRINT_DENSITY, density)
+        dataStore.writePreference(ioDispatcher, AppSettingsPreferenceKeys.PRINT_DENSITY, density)
     }
 
     override suspend fun updateSettings(transform: (AppSettings) -> AppSettings) {
@@ -122,6 +132,7 @@ class DataStoreAppSettingsRepository(
             dataStore.edit { prefs ->
                 val updated = transform(prefs.toAppSettings())
                 prefs[AppSettingsPreferenceKeys.LANGUAGE] = updated.language.tag
+                prefs[AppSettingsPreferenceKeys.THEME_MODE] = updated.themeMode.name
                 prefs[AppSettingsPreferenceKeys.DEFAULT_FONT_SIZE_PT] = updated.defaultFontSizePt
                 prefs[AppSettingsPreferenceKeys.DEFAULT_FONT_FAMILY] = updated.defaultFontFamily.name
                 prefs[AppSettingsPreferenceKeys.ADVANCED_MODE] = updated.advancedMode
@@ -132,18 +143,21 @@ class DataStoreAppSettingsRepository(
             }
         }
     }
+}
 
-    private suspend fun <T> writePreference(key: Preferences.Key<T>, value: T) {
-        withContext(ioDispatcher) {
-            dataStore.edit { prefs ->
-                prefs[key] = value
-            }
-        }
+private suspend fun <T> DataStore<Preferences>.writePreference(
+    ioDispatcher: CoroutineDispatcher,
+    key: Preferences.Key<T>,
+    value: T
+) {
+    withContext(ioDispatcher) {
+        edit { prefs -> prefs[key] = value }
     }
 }
 
 private object AppSettingsPreferenceKeys {
     val LANGUAGE = stringPreferencesKey("language")
+    val THEME_MODE = stringPreferencesKey("theme_mode")
     val DEFAULT_FONT_SIZE_PT = intPreferencesKey("default_font_size_pt")
     val DEFAULT_FONT_FAMILY = stringPreferencesKey("default_font_family")
     val ADVANCED_MODE = booleanPreferencesKey("advanced_mode")
@@ -156,6 +170,11 @@ private object AppSettingsPreferenceKeys {
 private fun Preferences.toAppSettings(): AppSettings {
     val languageTag = this[AppSettingsPreferenceKeys.LANGUAGE]
     val language = AppLanguage.entries.firstOrNull { it.tag == languageTag } ?: AppLanguage.POLISH
+
+    val themeMode = enumOrDefault(
+        name = this[AppSettingsPreferenceKeys.THEME_MODE],
+        default = ThemeMode.LIGHT
+    )
 
     val rawFontSize = this[AppSettingsPreferenceKeys.DEFAULT_FONT_SIZE_PT] ?: AppSettings.DEFAULT_FONT_SIZE_PT
     val fontSizePt = rawFontSize.coerceIn(AppSettings.MIN_FONT_SIZE_PT, AppSettings.MAX_FONT_SIZE_PT)
@@ -188,6 +207,7 @@ private fun Preferences.toAppSettings(): AppSettings {
 
     return AppSettings(
         language = language,
+        themeMode = themeMode,
         defaultFontSizePt = fontSizePt,
         defaultFontFamily = fontFamily,
         advancedMode = advancedMode,

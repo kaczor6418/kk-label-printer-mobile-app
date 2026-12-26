@@ -45,6 +45,9 @@ class SettingsViewModel(
     fun onAction(action: SettingsAction) {
         when (action) {
             is SettingsAction.SelectLanguage -> selectLanguage(action.language)
+            is SettingsAction.SelectThemeMode -> persist {
+                settingsRepository.setThemeMode(action.themeMode)
+            }
             is SettingsAction.UpdateFontSizeInput -> updateFontSize(action.rawText)
             is SettingsAction.SelectFontFamily -> persist {
                 settingsRepository.setDefaultFontFamily(action.fontFamily)

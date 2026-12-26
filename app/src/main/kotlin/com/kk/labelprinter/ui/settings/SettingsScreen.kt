@@ -106,6 +106,10 @@ private fun BasicSettingsSection(uiState: SettingsUiState, onAction: (SettingsAc
         selectedLanguage = uiState.settings.language,
         onSelectLanguage = { onAction(SettingsAction.SelectLanguage(it)) }
     )
+    ThemeSelectorSection(
+        selectedTheme = uiState.settings.themeMode,
+        onSelectTheme = { onAction(SettingsAction.SelectThemeMode(it)) }
+    )
     NumericSettingField(
         label = stringResource(R.string.settings_default_font_size),
         supportingHint = stringResource(

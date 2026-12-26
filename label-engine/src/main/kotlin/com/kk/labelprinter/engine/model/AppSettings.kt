@@ -6,6 +6,13 @@ enum class AppLanguage(val tag: String) {
     ENGLISH("en")
 }
 
+/** Supported Material 3 color theme modes persisted in DataStore. */
+enum class ThemeMode {
+    LIGHT,
+    DARK,
+    SYSTEM
+}
+
 /** Built-in OFL font families available for label printing (Section 4.1). */
 enum class FontFamilyId(val displayName: String) {
     ATKINSON_HYPERLEGIBLE("Atkinson Hyperlegible"),
@@ -33,6 +40,7 @@ enum class DateSeparator(val symbol: String) {
 /** Global application preferences persisted in Jetpack DataStore (Section 4.1). */
 data class AppSettings(
     val language: AppLanguage = AppLanguage.POLISH,
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
     val defaultFontSizePt: Int = DEFAULT_FONT_SIZE_PT,
     val defaultFontFamily: FontFamilyId = FontFamilyId.ATKINSON_HYPERLEGIBLE,
     val advancedMode: Boolean = false,

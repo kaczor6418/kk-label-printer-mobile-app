@@ -42,7 +42,7 @@ class MainActivity : AppCompatActivity() {
 fun KKLabelPrinterRoot(appContainer: AppContainer) {
     val settings by appContainer.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
     ProvideAppLocale(language = settings.language) {
-        KKLabelPrinterTheme {
+        KKLabelPrinterTheme(themeMode = settings.themeMode) {
             Surface(modifier = Modifier.fillMaxSize()) {
                 KKLabelPrinterNavGraph(appContainer = appContainer)
             }
