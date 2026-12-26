@@ -131,79 +131,91 @@
     <!-- Food icon categories -->
     <string name="icon_cat_fruits">Fruits</string>
     <string name="icon_cat_vegetables">Vegetables</string>
-    <string name="icon_cat_mushrooms">Mushrooms</string>
     <string name="icon_cat_meat_fish">Meat &amp; fish</string>
     <string name="icon_cat_meals">Soups &amp; meals</string>
     <string name="icon_cat_dairy_bakery">Dairy &amp; bakery</string>
     <string name="icon_cat_herbs_sweet">Herbs &amp; honey</string>
-    <string name="icon_cat_jars_freezing">Jars &amp; freezing</string>
 
     <!-- Food icons: Fruits -->
     <string name="icon_food_fruit_apple">Apple</string>
-    <string name="icon_food_fruit_cherries">Cherries</string>
     <string name="icon_food_fruit_pear">Pear</string>
-    <string name="icon_food_fruit_citrus">Citrus</string>
+    <string name="icon_food_fruit_plum">Plum</string>
+    <string name="icon_food_fruit_peach">Peach</string>
+    <string name="icon_food_fruit_apricot">Apricot</string>
+    <string name="icon_food_fruit_cherries">Cherries</string>
+    <string name="icon_food_fruit_strawberry">Strawberry</string>
+    <string name="icon_food_fruit_raspberry">Raspberry</string>
+    <string name="icon_food_fruit_blueberries">Blueberries</string>
+    <string name="icon_food_fruit_gooseberry">Gooseberry</string>
+    <string name="icon_food_fruit_currant">Currant</string>
     <string name="icon_food_fruit_grapes">Grapes</string>
+    <string name="icon_food_fruit_citrus">Lemon</string>
+    <string name="icon_food_fruit_orange">Orange</string>
     <string name="icon_food_fruit_watermelon">Watermelon</string>
+    <string name="icon_food_fruit_melon">Melon</string>
+    <string name="icon_food_fruit_banana">Banana</string>
     <string name="icon_food_fruit_pineapple">Pineapple</string>
+    <string name="icon_food_fruit_kiwi">Kiwi</string>
+    <string name="icon_food_fruit_mango">Mango</string>
 
     <!-- Food icons: Vegetables -->
+    <string name="icon_food_veg_mushroom">Mushroom</string>
     <string name="icon_food_veg_carrot">Carrot</string>
-    <string name="icon_food_veg_chili_mild">Bell pepper</string>
+    <string name="icon_food_veg_parsley">Parsley</string>
+    <string name="icon_food_veg_celery">Celery</string>
+    <string name="icon_food_veg_tomato">Tomato</string>
+    <string name="icon_food_veg_cucumber">Cucumber</string>
+    <string name="icon_food_veg_bell_pepper">Bell pepper</string>
+    <string name="icon_food_veg_chili_mild">Hot pepper</string>
+    <string name="icon_food_veg_onion">Onion</string>
+    <string name="icon_food_veg_garlic">Garlic</string>
+    <string name="icon_food_veg_potato">Potato</string>
+    <string name="icon_food_veg_beet">Beetroot</string>
+    <string name="icon_food_veg_radish">Radish</string>
+    <string name="icon_food_veg_cabbage">Cabbage</string>
+    <string name="icon_food_veg_broccoli">Broccoli</string>
     <string name="icon_food_veg_pumpkin">Pumpkin</string>
+    <string name="icon_food_veg_zucchini">Zucchini</string>
+    <string name="icon_food_veg_eggplant">Eggplant</string>
     <string name="icon_food_veg_corn">Corn</string>
-    <string name="icon_food_veg_sprout">Sprouts</string>
-    <string name="icon_food_veg_seed">Seeds</string>
-
-    <!-- Food icons: Mushrooms & forest -->
-    <string name="icon_food_forest_mushroom">Mushroom</string>
-    <string name="icon_food_forest_mushroom_outline">Chanterelle</string>
-    <string name="icon_food_forest_leaf">Bay leaf</string>
-    <string name="icon_food_forest_peanut">Nut</string>
-    <string name="icon_food_forest_pine_tree">Forest</string>
-    <string name="icon_food_forest_grain">Grain</string>
+    <string name="icon_food_veg_pea_pod">Peas</string>
+    <string name="icon_food_veg_beans">Beans</string>
+    <string name="icon_food_veg_leek">Leek</string>
+    <string name="icon_food_veg_avocado">Avocado</string>
 
     <!-- Food icons: Meat & fish -->
     <string name="icon_food_meat_drumstick">Poultry</string>
     <string name="icon_food_meat_steak">Steak</string>
+    <string name="icon_food_meat_bacon">Bacon</string>
     <string name="icon_food_meat_sausage">Sausage</string>
     <string name="icon_food_meat_fish">Fish</string>
+    <string name="icon_food_meat_shrimp">Shrimp</string>
     <string name="icon_food_meat_pig">Pork</string>
     <string name="icon_food_meat_cow">Beef</string>
-    <string name="icon_food_meat_rabbit">Rabbit</string>
 
     <!-- Food icons: Soups & meals -->
     <string name="icon_food_meal_bowl">Soup bowl</string>
     <string name="icon_food_meal_pot">Stew pot</string>
-    <string name="icon_food_meal_croissant">Pastry</string>
-    <string name="icon_food_meal_sauce">Sauce bottle</string>
-    <string name="icon_food_meal_pizza">Pizza</string>
-    <string name="icon_food_meal_cutlery">Dinner meal</string>
+    <string name="icon_food_meal_dumpling">Dumplings</string>
     <string name="icon_food_meal_pasta">Pasta</string>
+    <string name="icon_food_meal_pizza">Pizza</string>
+    <string name="icon_food_meal_sauce">Sauce</string>
+    <string name="icon_food_meal_cutlery">Dinner meal</string>
 
     <!-- Food icons: Dairy & bakery -->
     <string name="icon_food_dairy_bread">Bread</string>
+    <string name="icon_food_dairy_baguette">Baguette</string>
     <string name="icon_food_dairy_cake">Cake</string>
     <string name="icon_food_dairy_cookie">Cookie</string>
     <string name="icon_food_dairy_cheese">Cheese</string>
     <string name="icon_food_dairy_egg">Egg</string>
-    <string name="icon_food_dairy_cup">Drink</string>
-    <string name="icon_food_dairy_baguette">Baguette</string>
+    <string name="icon_food_dairy_cup">Milk</string>
 
-    <!-- Food icons: Herbs, honey & sweets -->
+    <!-- Food icons: Herbs, honey & extras -->
     <string name="icon_food_herb_bee">Honey</string>
     <string name="icon_food_herb_grass">Herbs</string>
-    <string name="icon_food_herb_chili_hot">Hot chili</string>
+    <string name="icon_food_herb_ginger">Ginger</string>
     <string name="icon_food_herb_flower">Elderflower</string>
     <string name="icon_food_herb_tea">Tea</string>
-    <string name="icon_food_herb_candy">Sweet</string>
-
-    <!-- Food icons: Jars & freezing -->
-    <string name="icon_food_jar_preserve">Preserve jar</string>
-    <string name="icon_food_jar_snowflake">Frozen</string>
-    <string name="icon_food_jar_ice_cube">Ice cube</string>
-    <string name="icon_food_jar_bottle_wine">Juice bottle</string>
-    <string name="icon_food_jar_container">Food container</string>
-    <string name="icon_food_jar_heart">Homemade with love</string>
-    <string name="icon_food_jar_fridge">Freezer</string>
+    <string name="icon_food_herb_peanuts">Nuts</string>
 </resources>

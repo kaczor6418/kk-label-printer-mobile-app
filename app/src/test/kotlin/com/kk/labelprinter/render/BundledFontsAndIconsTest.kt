@@ -195,10 +195,10 @@ class BundledFontsAndIconsTest {
         )
         val draft = LabelDraft(
             labelSpecId = LabelSpec.ROUND_41.id,
-            text = "Słoik",
+            text = "Śliwki",
             fontFamily = FontFamilyId.ATKINSON_HYPERLEGIBLE,
             fontSizePt = 18,
-            iconId = "jar_preserve",
+            iconId = "fruit_plum",
             isNegative = true
         )
 
@@ -218,30 +218,34 @@ class BundledFontsAndIconsTest {
     }
 
     @Test
-    fun `given food icon catalog when inspected then has 8 categories and at least 48 unique icons`() {
+    fun `given food icon catalog when inspected then has 6 categories and rich fruit and vegetable icons`() {
         val categories = LabelIconCategory.entries
-        assertEquals(8, categories.size)
+        assertEquals(6, categories.size)
         assertEquals(
             setOf(
                 "cat_fruits",
                 "cat_vegetables",
-                "cat_mushrooms",
                 "cat_meat_fish",
                 "cat_meals",
                 "cat_dairy_bakery",
-                "cat_herbs_sweet",
-                "cat_jars_freezing"
+                "cat_herbs_sweet"
             ),
             categories.map { it.id }.toSet()
         )
 
         val allIcons = LabelIconCatalog.allIcons
-        assertTrue("Expected at least 48 icons, got ${allIcons.size}", allIcons.size >= 48)
+        assertTrue("Expected at least 70 icons, got ${allIcons.size}", allIcons.size >= 70)
         assertEquals(
             "Expected all icon IDs to be unique",
             allIcons.size,
             allIcons.map { it.id }.toSet().size
         )
+        assertNotNull(LabelIconCatalog.findById("fruit_plum"))
+        assertNotNull(LabelIconCatalog.findById("fruit_peach"))
+        assertNotNull(LabelIconCatalog.findById("fruit_gooseberry"))
+        assertNotNull(LabelIconCatalog.findById("veg_parsley"))
+        assertNotNull(LabelIconCatalog.findById("veg_celery"))
+        assertEquals(LabelIconCategory.VEGETABLES, LabelIconCatalog.findById("veg_mushroom")?.category)
 
         categories.forEach { category ->
             val categoryIcons = LabelIconCatalog.byCategory(category)
