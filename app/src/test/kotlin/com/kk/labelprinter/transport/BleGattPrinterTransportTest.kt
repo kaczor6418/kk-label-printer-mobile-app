@@ -292,6 +292,34 @@ class BleGattPrinterTransportTest {
             assertEquals(0, gateway.connectCallCount)
         }
 
+    @Test
+    fun `given mtu callback never arrives when connecting then falls back to default mtu and enables notifications`() =
+        runTest {
+            val gateway = FakeBleGattGateway(requestMtuAccepted = true)
+            val transport = BleGattPrinterTransport(
+                deviceAddress = "AA:BB:CC:DD:EE:FF",
+                gateway = gateway,
+                connectTimeoutMs = 5_000L,
+                mtuTimeoutMs = 1_500L
+            )
+
+            val connectJob = launch { transport.connect() }
+            runCurrent()
+            gateway.simulateConnected()
+            runCurrent()
+            gateway.simulateServicesDiscovered(hasTargetService = true, hasTargetCharacteristic = true)
+            runCurrent()
+            testScheduler.advanceTimeBy(1_600L)
+            runCurrent()
+            gateway.simulateDescriptorWritten(status = BleGattStatus.SUCCESS)
+            runCurrent()
+
+            connectJob.join()
+            assertEquals(TransportState.CONNECTED, transport.connectionState.value)
+            assertEquals(NiimbotTransportConstants.DEFAULT_BLE_MTU_BYTES, transport.negotiatedMtuBytes)
+            assertEquals(1, gateway.enableNotificationsCallCount)
+        }
+
     private suspend fun kotlinx.coroutines.test.TestScope.connectSuccessfully(
         transport: BleGattPrinterTransport,
         gateway: FakeBleGattGateway,

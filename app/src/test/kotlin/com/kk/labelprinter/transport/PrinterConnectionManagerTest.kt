@@ -216,6 +216,94 @@ class PrinterConnectionManagerTest {
         assertEquals(1, bleTransport.disconnectCount)
     }
 
+    @Test
+    fun `given ble connect times out when connecting bluetooth then falls back to classic spp and succeeds`() =
+        runTest {
+            val bleTransport = FakeConnectableTransport(
+                connectFailure = PrinterTransportException.Timeout("bleConnect", 5_000L)
+            )
+            val sppTransport = FakeConnectableTransport(
+                responder = buildHandshakeResponder(
+                    deviceTypeCode = PrinterModelDetector.B1_DEVICE_TYPE_CODE,
+                    rfidPackets = listOf(rfidPacketFor("50*30"))
+                )
+            )
+            val factory = FakeTransportFactory(ble = bleTransport, spp = sppTransport)
+            val manager = PrinterConnectionManager(
+                transportFactory = factory,
+                deviceDiscovery = FakeDiscovery(btDevices = listOf(btDevice)),
+                ioDispatcher = StandardTestDispatcher(testScheduler)
+            )
+
+            val result = manager.connect(btDevice, advancedMode = false)
+
+            assertTrue(result.isSuccess)
+            assertEquals(PrinterConnectionKind.CLASSIC_SPP, result.getOrThrow().transportKind)
+            assertEquals(1, bleTransport.disconnectCount)
+            assertEquals(1, factory.sppCreatedCount)
+        }
+
+    @Test
+    fun `given ble connect fails with gatt io failure when connecting bluetooth then falls back to classic spp`() =
+        runTest {
+            val bleTransport = FakeConnectableTransport(
+                connectFailure = PrinterTransportException.IoFailure("BLE GATT error status=133.")
+            )
+            val sppTransport = FakeConnectableTransport(
+                responder = buildHandshakeResponder(
+                    deviceTypeCode = PrinterModelDetector.B1_PRO_DEVICE_TYPE_CODE,
+                    rfidPackets = listOf(rfidPacketFor("40*30"))
+                )
+            )
+            val factory = FakeTransportFactory(ble = bleTransport, spp = sppTransport)
+            val manager = PrinterConnectionManager(
+                transportFactory = factory,
+                deviceDiscovery = FakeDiscovery(btDevices = listOf(btDevice)),
+                ioDispatcher = StandardTestDispatcher(testScheduler)
+            )
+
+            val result = manager.connect(btDevice, advancedMode = false)
+
+            assertTrue(result.isSuccess)
+            assertEquals(PrinterConnectionKind.CLASSIC_SPP, result.getOrThrow().transportKind)
+            assertEquals(PrinterModel.NIIMBOT_B1_PRO, result.getOrThrow().model)
+            assertEquals(1, bleTransport.disconnectCount)
+            assertEquals(1, factory.sppCreatedCount)
+        }
+
+    @Test
+    fun `given classic-only bonded printer when connecting then uses classic spp directly without ble attempt`() =
+        runTest {
+            val classicDevice = BluetoothPrinterDevice(
+                address = "AA:BB:CC:DD:EE:FF",
+                displayName = "B1-12345",
+                isBonded = true,
+                transportType = BluetoothDeviceTransportType.CLASSIC
+            )
+            val bleTransport = FakeConnectableTransport(
+                connectFailure = PrinterTransportException.Timeout("bleConnect", 5_000L)
+            )
+            val sppTransport = FakeConnectableTransport(
+                responder = buildHandshakeResponder(
+                    deviceTypeCode = PrinterModelDetector.B1_DEVICE_TYPE_CODE,
+                    rfidPackets = listOf(rfidPacketFor("50*30"))
+                )
+            )
+            val factory = FakeTransportFactory(ble = bleTransport, spp = sppTransport)
+            val manager = PrinterConnectionManager(
+                transportFactory = factory,
+                deviceDiscovery = FakeDiscovery(btDevices = listOf(classicDevice)),
+                ioDispatcher = StandardTestDispatcher(testScheduler)
+            )
+
+            val result = manager.connect(classicDevice, advancedMode = false)
+
+            assertTrue(result.isSuccess)
+            assertEquals(PrinterConnectionKind.CLASSIC_SPP, result.getOrThrow().transportKind)
+            assertEquals(0, factory.bleCreatedCount)
+            assertEquals(1, factory.sppCreatedCount)
+        }
+
     private fun buildHandshakeResponder(
         deviceTypeCode: Int,
         rfidPackets: List<NiimbotPacket?>
@@ -274,8 +362,12 @@ class PrinterConnectionManagerTest {
     ) : PrinterTransportFactory {
         var usbCreatedCount: Int = 0
         var sppCreatedCount: Int = 0
+        var bleCreatedCount: Int = 0
 
-        override fun createBleTransport(device: BluetoothPrinterDevice): ConnectablePrinterTransport = ble
+        override fun createBleTransport(device: BluetoothPrinterDevice): ConnectablePrinterTransport {
+            bleCreatedCount++
+            return ble
+        }
 
         override fun createClassicSppTransport(device: BluetoothPrinterDevice): ConnectablePrinterTransport {
             sppCreatedCount++

@@ -15,7 +15,8 @@ object NiimbotTransportConstants {
     const val ATT_HEADER_OVERHEAD_BYTES: Int = 3
     const val MIN_BLE_CHUNK_BYTES: Int = 20
 
-    const val BLE_CONNECT_TIMEOUT_MS: Long = 10_000L
+    const val BLE_CONNECT_TIMEOUT_MS: Long = 5_000L
+    const val BLE_MTU_TIMEOUT_MS: Long = 1_500L
     const val BLE_GATT_OPERATION_TIMEOUT_MS: Long = 5_000L
 
     const val SPP_READ_BUFFER_BYTES: Int = 4_096

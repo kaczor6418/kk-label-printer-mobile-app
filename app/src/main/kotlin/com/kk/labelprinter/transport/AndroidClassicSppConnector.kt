@@ -39,21 +39,52 @@ class AndroidClassicSppConnector(
                 adapter.cancelDiscovery()
             }
         }
-        val bluetoothSocket = try {
-            device.createRfcommSocketToServiceRecord(uuid)
-        } catch (exception: SecurityException) {
-            throw PrinterTransportException.PermissionRequired(Manifest.permission.BLUETOOTH_CONNECT, exception)
+        return try {
+            connectSocket(device, uuid, secure = true)
+        } catch (secureFailure: IOException) {
+            onDiagnostic("Secure RFCOMM failed for $address; retrying insecure RFCOMM", secureFailure)
+            // WORKAROUND(Android Classic SPP): Many thermal printers including Niimbot B1 reject authenticated
+            // RFCOMM sockets on Android 12+; retrying with an insecure RFCOMM socket matches official app behavior.
+            try {
+                connectSocket(device, uuid, secure = false)
+            } catch (insecureFailure: IOException) {
+                throw PrinterTransportException.IoFailure("RFCOMM connect failed for $address.", insecureFailure)
+            }
         }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun connectSocket(
+        device: android.bluetooth.BluetoothDevice,
+        uuid: UUID,
+        secure: Boolean
+    ): ClassicSppSocket {
+        val bluetoothSocket = createRfcommSocket(device, uuid, secure)
         return try {
             bluetoothSocket.connect()
             AndroidClassicSppSocket(bluetoothSocket)
         } catch (exception: IOException) {
             closeQuietly("BluetoothSocket", onDiagnostic) { bluetoothSocket.close() }
-            throw PrinterTransportException.IoFailure("RFCOMM connect failed for $address.", exception)
+            throw exception
         } catch (exception: SecurityException) {
             closeQuietly("BluetoothSocket", onDiagnostic) { bluetoothSocket.close() }
             throw PrinterTransportException.PermissionRequired(Manifest.permission.BLUETOOTH_CONNECT, exception)
         }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun createRfcommSocket(
+        device: android.bluetooth.BluetoothDevice,
+        uuid: UUID,
+        secure: Boolean
+    ): BluetoothSocket = try {
+        if (secure) {
+            device.createRfcommSocketToServiceRecord(uuid)
+        } else {
+            device.createInsecureRfcommSocketToServiceRecord(uuid)
+        }
+    } catch (exception: SecurityException) {
+        throw PrinterTransportException.PermissionRequired(Manifest.permission.BLUETOOTH_CONNECT, exception)
     }
 
     private fun hasConnectPermission(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

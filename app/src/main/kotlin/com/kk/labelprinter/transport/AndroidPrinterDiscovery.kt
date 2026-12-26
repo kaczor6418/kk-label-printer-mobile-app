@@ -1,6 +1,7 @@
 package com.kk.labelprinter.transport
 
 import android.Manifest
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.pm.PackageManager
@@ -36,7 +37,8 @@ class AndroidPrinterDiscovery(
                     BluetoothPrinterDevice(
                         address = device.address,
                         displayName = device.name.orEmpty(),
-                        isBonded = true
+                        isBonded = true,
+                        transportType = mapBluetoothDeviceType(device.type)
                     )
                 }
         } catch (exception: SecurityException) {
@@ -67,6 +69,13 @@ class AndroidPrinterDiscovery(
 
     private companion object {
         const val HEX_RADIX: Int = 16
+
+        fun mapBluetoothDeviceType(androidType: Int): BluetoothDeviceTransportType = when (androidType) {
+            BluetoothDevice.DEVICE_TYPE_CLASSIC -> BluetoothDeviceTransportType.CLASSIC
+            BluetoothDevice.DEVICE_TYPE_LE -> BluetoothDeviceTransportType.LE
+            BluetoothDevice.DEVICE_TYPE_DUAL -> BluetoothDeviceTransportType.DUAL
+            else -> BluetoothDeviceTransportType.UNKNOWN
+        }
     }
 }
 

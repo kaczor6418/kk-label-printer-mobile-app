@@ -23,10 +23,19 @@ sealed interface PrinterDeviceDescriptor {
     val kind: PrinterConnectionKind
 }
 
+/** Bluetooth radio type reported by Android for a paired/discovered printer. */
+enum class BluetoothDeviceTransportType {
+    UNKNOWN,
+    CLASSIC,
+    LE,
+    DUAL
+}
+
 data class BluetoothPrinterDevice(
     val address: String,
     override val displayName: String,
-    val isBonded: Boolean
+    val isBonded: Boolean,
+    val transportType: BluetoothDeviceTransportType = BluetoothDeviceTransportType.UNKNOWN
 ) : PrinterDeviceDescriptor {
     override val id: String = "bt:$address"
     override val kind: PrinterConnectionKind = PrinterConnectionKind.BLE

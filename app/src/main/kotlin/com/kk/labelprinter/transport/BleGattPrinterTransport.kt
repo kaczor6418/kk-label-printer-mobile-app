@@ -57,19 +57,22 @@ interface BleGattGateway {
 
 /**
  * Primary Bluetooth transport using Niimbot's BLE GATT UART service:
- * negotiates MTU (`512`), enables CCCD notifications (`0x2902`), and chunks writes to `mtu - 3`.
+ * negotiates MTU (`512`) with a bounded fallback timeout, enables CCCD notifications (`0x2902`),
+ * and chunks writes to `mtu - 3`.
  */
 class BleGattPrinterTransport(
     private val deviceAddress: String,
     private val gateway: BleGattGateway,
     private val connectTimeoutMs: Long = NiimbotTransportConstants.BLE_CONNECT_TIMEOUT_MS,
     private val operationTimeoutMs: Long = NiimbotTransportConstants.BLE_GATT_OPERATION_TIMEOUT_MS,
+    private val mtuTimeoutMs: Long = NiimbotTransportConstants.BLE_MTU_TIMEOUT_MS,
     onDiagnostic: (String, Throwable) -> Unit = { _, _ -> }
 ) : ConnectablePrinterTransport {
     private val _connectionState = MutableStateFlow(TransportState.DISCONNECTED)
     private val byteStream = TransportByteStream(onDiagnostic = onDiagnostic)
     private val stateLock = Any()
-    private val pendingConnect = AtomicReference<CompletableDeferred<Unit>?>(null)
+    private val pendingStage = AtomicReference<CompletableDeferred<Unit>?>(null)
+    private val pendingMtu = AtomicReference<CompletableDeferred<Unit>?>(null)
     private val pendingWrite = AtomicReference<CompletableDeferred<Int>?>(null)
     private val closedGuard = AtomicBoolean(false)
     private val writeMutex = Mutex()
@@ -83,33 +86,18 @@ class BleGattPrinterTransport(
     override val incomingBytes: Flow<ByteArray> = byteStream.flow
 
     override suspend fun connect() {
-        val connectDeferred = CompletableDeferred<Unit>()
         synchronized(stateLock) {
-            if (closedGuard.get()) {
-                throw PrinterTransportException.DeviceUnavailable("BLE transport cannot be reconnected after closing.")
-            }
+            requireGattAvailable(!closedGuard.get(), "BLE transport cannot be reconnected after closing.")
             check(_connectionState.value == TransportState.DISCONNECTED) {
                 "BleGattPrinterTransport is already ${_connectionState.value}."
             }
             negotiatedMtuBytes = NiimbotTransportConstants.DEFAULT_BLE_MTU_BYTES
             byteStream.open()
-            pendingConnect.set(connectDeferred)
             _connectionState.value = TransportState.CONNECTING
         }
-
         try {
-            if (closedGuard.get()) {
-                throw PrinterTransportException.DeviceUnavailable("BLE transport disconnected before connect.")
-            }
-            gateway.connect(deviceAddress, gattCallbacks)
-            if (closedGuard.get()) {
-                // disconnect() may have finished before connectGatt() returned the active handle.
-                gateway.disconnect()
-                gateway.close()
-                throw PrinterTransportException.DeviceUnavailable("BLE transport disconnected during connect.")
-            }
             val completed = withTimeoutOrNull(connectTimeoutMs) {
-                connectDeferred.await()
+                executeConnectSequence()
                 true
             } ?: false
             if (!completed) {
@@ -124,7 +112,8 @@ class BleGattPrinterTransport(
             failTransport(exception)
             throw exception
         } finally {
-            pendingConnect.compareAndSet(connectDeferred, null)
+            pendingStage.set(null)
+            pendingMtu.set(null)
         }
     }
 
@@ -150,7 +139,8 @@ class BleGattPrinterTransport(
             } else {
                 _connectionState.value = TransportState.DISCONNECTED
                 val cancelled = PrinterTransportException.DeviceUnavailable("BLE transport disconnected.")
-                pendingConnect.getAndSet(null)?.completeExceptionally(cancelled)
+                pendingStage.getAndSet(null)?.completeExceptionally(cancelled)
+                pendingMtu.getAndSet(null)?.completeExceptionally(cancelled)
                 pendingWrite.getAndSet(null)?.completeExceptionally(cancelled)
                 byteStream.close()
                 true
@@ -159,6 +149,66 @@ class BleGattPrinterTransport(
         if (shouldClose) {
             gateway.disconnect()
             gateway.close()
+        }
+    }
+
+    private suspend fun executeConnectSequence() {
+        awaitStage {
+            gateway.connect(deviceAddress, gattCallbacks)
+            if (closedGuard.get()) {
+                // disconnect() may have finished before connectGatt() returned the active handle.
+                gateway.disconnect()
+                gateway.close()
+                throw PrinterTransportException.DeviceUnavailable("BLE transport disconnected during connect.")
+            }
+        }
+        awaitStage {
+            requireGattCall(gateway.discoverServices(), "BLE discoverServices() returned false.")
+        }
+        if (!gateway.selectNiimbotCharacteristic(
+                serviceUuid = NiimbotTransportConstants.BLE_SERVICE_UUID,
+                characteristicUuid = NiimbotTransportConstants.BLE_CHARACTERISTIC_UUID
+            )
+        ) {
+            throw PrinterTransportException.BleServiceNotFound(deviceAddress)
+        }
+        negotiateMtuWithFallback()
+        awaitStage {
+            val enabled = gateway.enableNotifications(
+                characteristicUuid = NiimbotTransportConstants.BLE_CHARACTERISTIC_UUID,
+                cccdUuid = NiimbotTransportConstants.CCCD_DESCRIPTOR_UUID
+            )
+            requireGattCall(enabled, "BLE failed to enable notifications.")
+        }
+        val connected = synchronized(stateLock) {
+            !closedGuard.get() && _connectionState.compareAndSet(TransportState.CONNECTING, TransportState.CONNECTED)
+        }
+        requireGattAvailable(connected, "BLE transport disconnected during connect.")
+    }
+
+    private suspend fun awaitStage(trigger: () -> Unit) {
+        val stage = CompletableDeferred<Unit>()
+        synchronized(stateLock) {
+            if (closedGuard.get()) {
+                throw PrinterTransportException.DeviceUnavailable("BLE transport disconnected before connect.")
+            }
+            pendingStage.set(stage)
+        }
+        trigger()
+        stage.await()
+    }
+
+    private suspend fun negotiateMtuWithFallback() {
+        val mtuStage = CompletableDeferred<Unit>()
+        pendingMtu.set(mtuStage)
+        try {
+            if (gateway.requestMtu(NiimbotTransportConstants.REQUESTED_BLE_MTU_BYTES)) {
+                // WORKAROUND(Android 14+ BLE stack): Some stacks/printers never emit onMtuChanged after requestMtu;
+                // bound waiting so notifications are still enabled with the default 23 B MTU instead of timing out.
+                withTimeoutOrNull(mtuTimeoutMs) { mtuStage.await() }
+            }
+        } finally {
+            pendingMtu.compareAndSet(mtuStage, null)
         }
     }
 
@@ -187,66 +237,22 @@ class BleGattPrinterTransport(
         }
     }
 
+    private fun handleStageResult(status: Int, failureMessage: String) {
+        if (closedGuard.get()) return
+        if (status == BleGattStatus.SUCCESS) {
+            pendingStage.getAndSet(null)?.complete(Unit)
+        } else {
+            failTransport(PrinterTransportException.IoFailure(failureMessage))
+        }
+    }
+
     private fun handleConnectionStateChange(status: Int, isConnected: Boolean) {
         if (closedGuard.get()) return
         when {
             status != BleGattStatus.SUCCESS ->
                 failTransport(PrinterTransportException.IoFailure("BLE GATT error status=$status."))
-            isConnected -> {
-                if (!gateway.discoverServices()) {
-                    failTransport(PrinterTransportException.IoFailure("BLE discoverServices() returned false."))
-                }
-            }
-            else ->
-                failTransport(PrinterTransportException.DeviceUnavailable("BLE link disconnected."))
-        }
-    }
-
-    private fun handleServicesDiscovered(status: Int) {
-        if (closedGuard.get()) return
-        when {
-            status != BleGattStatus.SUCCESS ->
-                failTransport(PrinterTransportException.IoFailure("BLE service discovery failed (status=$status)."))
-            !gateway.selectNiimbotCharacteristic(
-                serviceUuid = NiimbotTransportConstants.BLE_SERVICE_UUID,
-                characteristicUuid = NiimbotTransportConstants.BLE_CHARACTERISTIC_UUID
-            ) -> failTransport(PrinterTransportException.BleServiceNotFound(deviceAddress))
-            !gateway.requestMtu(NiimbotTransportConstants.REQUESTED_BLE_MTU_BYTES) ->
-                proceedToEnableNotifications()
-        }
-    }
-
-    private fun handleMtuChanged(mtuBytes: Int, status: Int) {
-        if (closedGuard.get()) return
-        if (status == BleGattStatus.SUCCESS && mtuBytes > NiimbotTransportConstants.ATT_HEADER_OVERHEAD_BYTES) {
-            negotiatedMtuBytes = mtuBytes
-        }
-        if (_connectionState.value == TransportState.CONNECTING) {
-            proceedToEnableNotifications()
-        }
-    }
-
-    private fun proceedToEnableNotifications() {
-        val enabled = gateway.enableNotifications(
-            characteristicUuid = NiimbotTransportConstants.BLE_CHARACTERISTIC_UUID,
-            cccdUuid = NiimbotTransportConstants.CCCD_DESCRIPTOR_UUID
-        )
-        if (!enabled) {
-            failTransport(PrinterTransportException.IoFailure("BLE failed to enable notifications."))
-        }
-    }
-
-    private fun handleDescriptorWrite(status: Int) {
-        if (status == BleGattStatus.SUCCESS) {
-            val connected = synchronized(stateLock) {
-                !closedGuard.get() &&
-                    _connectionState.compareAndSet(TransportState.CONNECTING, TransportState.CONNECTED)
-            }
-            if (connected) {
-                pendingConnect.getAndSet(null)?.complete(Unit)
-            }
-        } else if (!closedGuard.get()) {
-            failTransport(PrinterTransportException.IoFailure("BLE CCCD write failed (status=$status)."))
+            isConnected -> pendingStage.getAndSet(null)?.complete(Unit)
+            else -> failTransport(PrinterTransportException.DeviceUnavailable("BLE link disconnected."))
         }
     }
 
@@ -256,7 +262,8 @@ class BleGattPrinterTransport(
                 false
             } else {
                 _connectionState.value = TransportState.ERROR
-                pendingConnect.getAndSet(null)?.completeExceptionally(cause)
+                pendingStage.getAndSet(null)?.completeExceptionally(cause)
+                pendingMtu.getAndSet(null)?.completeExceptionally(cause)
                 pendingWrite.getAndSet(null)?.completeExceptionally(cause)
                 byteStream.close()
                 true
@@ -275,15 +282,19 @@ class BleGattPrinterTransport(
         }
 
         override fun onServicesDiscovered(status: Int) {
-            handleServicesDiscovered(status)
+            handleStageResult(status, "BLE service discovery failed (status=$status).")
         }
 
         override fun onMtuChanged(mtuBytes: Int, status: Int) {
-            handleMtuChanged(mtuBytes, status)
+            if (closedGuard.get()) return
+            if (status == BleGattStatus.SUCCESS && mtuBytes > NiimbotTransportConstants.ATT_HEADER_OVERHEAD_BYTES) {
+                negotiatedMtuBytes = mtuBytes
+            }
+            pendingMtu.getAndSet(null)?.complete(Unit)
         }
 
         override fun onDescriptorWrite(status: Int) {
-            handleDescriptorWrite(status)
+            handleStageResult(status, "BLE CCCD write failed (status=$status).")
         }
 
         override fun onCharacteristicWrite(status: Int) {
@@ -295,6 +306,18 @@ class BleGattPrinterTransport(
                 byteStream.emit(bytes.copyOf())
             }
         }
+    }
+}
+
+private fun requireGattCall(succeeded: Boolean, message: String) {
+    if (!succeeded) {
+        throw PrinterTransportException.IoFailure(message)
+    }
+}
+
+private fun requireGattAvailable(available: Boolean, message: String) {
+    if (!available) {
+        throw PrinterTransportException.DeviceUnavailable(message)
     }
 }
 

@@ -112,34 +112,34 @@ class PrinterConnectionManager(
     private suspend fun connectBluetoothWithFallback(
         device: BluetoothPrinterDevice
     ): Pair<ConnectablePrinterTransport, PrinterConnectionKind> {
+        if (device.transportType == BluetoothDeviceTransportType.CLASSIC) {
+            return connectClassicSpp(device)
+        }
         val bleTransport = transportFactory.createBleTransport(device)
         return try {
             bleTransport.connect()
             bleTransport to PrinterConnectionKind.BLE
-        } catch (_: PrinterTransportException.BleServiceNotFound) {
-            bleTransport.disconnect()
-            val sppTransport = transportFactory.createClassicSppTransport(device)
-            connectOrDisconnect(sppTransport)
-            sppTransport to PrinterConnectionKind.CLASSIC_SPP
         } catch (exception: CancellationException) {
             withContext(NonCancellable) { bleTransport.disconnect() }
             throw exception
         } catch (exception: PrinterTransportException) {
             bleTransport.disconnect()
-            throw exception
+            // WORKAROUND(Niimbot B1/B1 Pro dual-mode BT): Bonded Niimbot printers expose a Classic BR/EDR MAC
+            // where connectGatt(TRANSPORT_LE) times out or returns GATT 133; fall back to Classic SPP RFCOMM.
+            if (shouldFallbackToClassicSpp(device, exception)) {
+                connectClassicSpp(device)
+            } else {
+                throw exception
+            }
         }
     }
 
-    private suspend fun connectOrDisconnect(transport: ConnectablePrinterTransport) {
-        try {
-            transport.connect()
-        } catch (exception: CancellationException) {
-            withContext(NonCancellable) { transport.disconnect() }
-            throw exception
-        } catch (exception: PrinterTransportException) {
-            transport.disconnect()
-            throw exception
-        }
+    private suspend fun connectClassicSpp(
+        device: BluetoothPrinterDevice
+    ): Pair<ConnectablePrinterTransport, PrinterConnectionKind> {
+        val sppTransport = transportFactory.createClassicSppTransport(device)
+        connectOrDisconnect(sppTransport)
+        return sppTransport to PrinterConnectionKind.CLASSIC_SPP
     }
 
     private suspend fun disconnectCurrentUnlocked() {
@@ -147,6 +147,27 @@ class PrinterConnectionManager(
         currentTransport = null
         previous?.disconnect()
     }
+}
+
+private suspend fun connectOrDisconnect(transport: ConnectablePrinterTransport) {
+    try {
+        transport.connect()
+    } catch (exception: CancellationException) {
+        withContext(NonCancellable) { transport.disconnect() }
+        throw exception
+    } catch (exception: PrinterTransportException) {
+        transport.disconnect()
+        throw exception
+    }
+}
+
+private fun shouldFallbackToClassicSpp(device: BluetoothPrinterDevice, exception: PrinterTransportException): Boolean {
+    if (device.transportType == BluetoothDeviceTransportType.LE) {
+        return false
+    }
+    return exception is PrinterTransportException.BleServiceNotFound ||
+        exception is PrinterTransportException.Timeout ||
+        exception is PrinterTransportException.IoFailure
 }
 
 private fun mapTransportError(
