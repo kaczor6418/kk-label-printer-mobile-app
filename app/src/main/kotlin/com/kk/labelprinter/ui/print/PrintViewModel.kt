@@ -142,7 +142,8 @@ class PrintViewModel(
                         it.copy(
                             labelSpec = spec,
                             printerModel = request.printerModel,
-                            isNegative = request.draft.isNegative
+                            isNegative = request.draft.isNegative,
+                            isEmptyLabel = request.draft.isEmpty
                         )
                     }
                     val rendered = previewCoordinator.renderPreviewWithResult(request) ?: return@collectLatest
@@ -153,6 +154,7 @@ class PrintViewModel(
                             labelSpec = rendered.preview.layout.metrics.labelSpec,
                             printerModel = request.printerModel,
                             isNegative = request.draft.isNegative,
+                            isEmptyLabel = request.draft.isEmpty,
                             preview = rendered.preview
                         )
                     }
@@ -163,7 +165,8 @@ class PrintViewModel(
     private fun executePrint() {
         val current = _uiState.value
         val draft = session.sessionState.value.draft
-        if (current.canPrint && draft != null && cancelJob?.isActive != true) {
+        val hasPrintableDraft = draft != null && !draft.isEmpty
+        if (current.canPrint && hasPrintableDraft && cancelJob?.isActive != true) {
             val connected = connectionManager.connectionState.value as? PrinterConnectionState.Connected
             val transport = connectionManager.activeTransport
             if (connected == null || transport == null) {

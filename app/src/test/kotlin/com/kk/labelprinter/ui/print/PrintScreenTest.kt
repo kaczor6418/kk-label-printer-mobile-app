@@ -110,6 +110,23 @@ class PrintScreenTest {
     }
 
     @Test
+    fun `given empty label when print screen rendered then print button is disabled and warning shown`() {
+        val state = PrintUiState(
+            labelSpec = LabelSpec.RECT_50X30,
+            isEmptyLabel = true
+        )
+
+        composeRule.setContent {
+            KKLabelPrinterTheme {
+                PrintScreenContent(uiState = state, onAction = {}, callbacks = PrintScreenCallbacks())
+            }
+        }
+
+        composeRule.onNodeWithTag("txt_empty_label_warning").assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_print_execute").assertIsNotEnabled()
+    }
+
+    @Test
     fun `given printing progress modal when cancel clicked then emits CancelPrint action`() {
         val actions = mutableListOf<PrintAction>()
         val state = PrintUiState(

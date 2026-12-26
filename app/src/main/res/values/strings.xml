@@ -95,6 +95,7 @@
     <string name="print_error_stalled">Printing stopped (%1$d of %2$d). Check paper roll or cover.</string>
     <string name="print_error_generic">Could not print the label. Please try again.</string>
     <string name="print_success">Print finished</string>
+    <string name="print_empty_label_warning">Label is empty. Add text, an icon, a date, or an image before printing.</string>
     <string name="print_template_saved">Saved to Gallery</string>
 
     <!-- Gallery screen -->

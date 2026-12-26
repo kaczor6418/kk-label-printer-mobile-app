@@ -147,6 +147,9 @@ private fun PrintScreenBody(
                 modifier = Modifier.align(Alignment.BottomCenter)
             )
         }
+        if (uiState.isEmptyLabel) {
+            EmptyLabelWarningText()
+        }
         PrintActionButtons(uiState = uiState, onAction = onAction)
     }
 }
@@ -195,6 +198,19 @@ private fun PrintActionButtons(uiState: PrintUiState, onAction: (PrintAction) ->
             )
         }
     }
+}
+
+@Composable
+private fun EmptyLabelWarningText() {
+    Text(
+        text = stringResource(R.string.print_empty_label_warning),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("txt_empty_label_warning")
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

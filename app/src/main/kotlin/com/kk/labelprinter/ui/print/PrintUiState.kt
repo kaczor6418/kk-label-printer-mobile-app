@@ -40,6 +40,7 @@ data class PrintUiState(
     val copies: Int = DEFAULT_COPIES,
     val copiesInput: NumericInputState = NumericInputState(DEFAULT_COPIES.toString()),
     val isNegative: Boolean = false,
+    val isEmptyLabel: Boolean = false,
     val preview: RenderedLabelPreview? = null,
     val progress: PrintJobProgressUi? = null,
     val isCancelling: Boolean = false,
@@ -55,7 +56,7 @@ data class PrintUiState(
         get() = isPrinting || isCancelling
 
     val canPrint: Boolean
-        get() = !isBusy && !copiesInput.isInvalid
+        get() = !isBusy && !copiesInput.isInvalid && !isEmptyLabel
 
     companion object {
         const val MIN_COPIES: Int = 1

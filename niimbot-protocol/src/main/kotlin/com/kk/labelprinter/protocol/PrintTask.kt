@@ -200,7 +200,12 @@ abstract class AbstractB1PrintTask(
                         pageFeedProgressPercent = status.pageFeedProgressPercent
                     )
                 )
-                if (status.printedPages > lastPrintedPages || status.printedPages >= totalPages) {
+                val singlePageCompletedByProgress = totalPages == 1 &&
+                    status.pagePrintProgressPercent >= FULL_PROGRESS_PERCENT &&
+                    status.pageFeedProgressPercent >= FULL_PROGRESS_PERCENT
+                if (singlePageCompletedByProgress) {
+                    advancedPages = totalPages
+                } else if (status.printedPages > lastPrintedPages || status.printedPages >= totalPages) {
                     advancedPages = status.printedPages
                 } else {
                     delay(timing.statusPollIntervalMs)
@@ -286,6 +291,7 @@ class B1ProPrintTask(
     }
 }
 
+private const val FULL_PROGRESS_PERCENT: Int = 100
 private const val EMPTY_ROW_REPEAT_INDEX: Int = 2
 private const val RASTER_ROW_REPEAT_INDEX: Int = 5
 

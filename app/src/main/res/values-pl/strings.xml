@@ -95,6 +95,7 @@
     <string name="print_error_stalled">Drukowanie zatrzymane (%1$d z %2$d). Sprawdź papier lub pokrywę.</string>
     <string name="print_error_generic">Nie udało się wydrukować etykiety. Spróbuj ponownie.</string>
     <string name="print_success">Wydruk zakończony</string>
+    <string name="print_empty_label_warning">Etykieta jest pusta. Dodaj tekst, ikonę, datę lub obraz, aby wydrukować.</string>
     <string name="print_template_saved">Zapisano w Galerii</string>
 
     <!-- Ekran galerii -->

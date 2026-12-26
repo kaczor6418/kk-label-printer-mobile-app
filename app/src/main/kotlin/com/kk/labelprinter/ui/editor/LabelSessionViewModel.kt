@@ -93,6 +93,7 @@ class LabelSessionViewModel(
                 activePanel = EditorPanel.NONE,
                 fontSizeInput = NumericInputState(nextDraft.fontSizePt.toString()),
                 preview = null,
+                previewGeneration = state.previewGeneration + 1L,
                 showImageLoadError = false
             )
         }
@@ -159,7 +160,8 @@ class LabelSessionViewModel(
                             draft = draft,
                             printerModel = state.printerModel,
                             advancedMode = state.settings.advancedMode,
-                            includeText = !state.isEditingText
+                            includeText = !state.isEditingText,
+                            generation = state.previewGeneration
                         )
                     }
                 }
@@ -206,4 +208,5 @@ private fun matchesPreviewRequest(state: EditorUiState, request: PreviewRequest)
     state.draft == request.draft &&
         state.printerModel == request.printerModel &&
         state.settings.advancedMode == request.advancedMode &&
-        state.isEditingText == !request.includeText
+        state.isEditingText == !request.includeText &&
+        state.previewGeneration == request.generation

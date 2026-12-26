@@ -37,6 +37,7 @@ data class EditorUiState(
     val selectedIconCategory: LabelIconCategory = LabelIconCategory.FRUITS,
     val fontSizeInput: NumericInputState = NumericInputState(AppSettings.DEFAULT_FONT_SIZE_PT.toString()),
     val preview: RenderedLabelPreview? = null,
+    val previewGeneration: Long = 0L,
     val showImageLoadError: Boolean = false
 )
 

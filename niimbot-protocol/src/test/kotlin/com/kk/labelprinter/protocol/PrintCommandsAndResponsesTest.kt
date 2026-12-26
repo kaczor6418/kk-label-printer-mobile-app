@@ -56,8 +56,12 @@ class PrintCommandsAndResponsesTest {
     }
 
     @Test
-    fun `given print status response with 0xDB or 0xAA when parsed then extracts pages and progress`() {
-        val statusDb = PrintProtocolResponses.parsePrintStatus(
+    fun `given print status request and 0xB3 or 0xAA response when parsed then matches niimbluelib`() {
+        assertEquals(0xA3.toByte(), RequestCode.PRINT_STATUS)
+        assertEquals(0xB3.toByte(), ResponseCode.PRINT_STATUS)
+        assertEquals(0xDB.toByte(), ResponseCode.PRINT_ERROR)
+
+        val statusB3 = PrintProtocolResponses.parsePrintStatus(
             NiimbotPacket(ResponseCode.PRINT_STATUS, byteArrayOf(0x00, 0x02, 80, 100))
         )
         val statusAlt = PrintProtocolResponses.parsePrintStatus(
@@ -67,7 +71,7 @@ class PrintCommandsAndResponsesTest {
             NiimbotPacket(ResponseCode.PRINT_STATUS, byteArrayOf(0x00, 0x01, 50))
         )
 
-        assertEquals(PrintStatusResponse(printedPages = 2, 80, 100), statusDb)
+        assertEquals(PrintStatusResponse(printedPages = 2, 80, 100), statusB3)
         assertEquals(PrintStatusResponse(printedPages = 257, 50, 25), statusAlt)
         assertNull(truncated)
     }

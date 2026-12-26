@@ -316,6 +316,22 @@ class LabelSessionViewModelTest {
         }
     }
 
+    @Test
+    fun `given identical draft reloaded from gallery when loadDraft called then still renders preview immediately`() =
+        runTest(testDispatcher) {
+            val viewModel = createViewModel(FakeAppSettingsRepository())
+            val templateDraft = LabelDraft.fromSettings(LabelSpec.RECT_50X30.id, AppSettings()).copy(text = "Dżem")
+
+            viewModel.loadDraft(templateDraft)
+            advanceUntilIdle()
+            assertNotNull(viewModel.uiState.value.preview)
+
+            // Reloading the exact same draft (e.g., saving to Gallery then clicking Edit) must not stay blank.
+            viewModel.loadDraft(templateDraft)
+            advanceUntilIdle()
+            assertNotNull(viewModel.uiState.value.preview)
+        }
+
     private fun createViewModel(
         repo: FakeAppSettingsRepository,
         connectionState: MutableStateFlow<PrinterConnectionState> =

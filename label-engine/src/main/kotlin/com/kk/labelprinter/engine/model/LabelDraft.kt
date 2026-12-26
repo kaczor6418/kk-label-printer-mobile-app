@@ -48,6 +48,10 @@ data class LabelDraft(
         }
     }
 
+    /** True when the label has no printable content (blank text, no icon, no date, and no image). */
+    val isEmpty: Boolean
+        get() = text.isBlank() && iconId == null && formattedDate == null && imageAttachment == null
+
     companion object {
         /** Initializes a new draft from current global defaults in [settings]. */
         fun fromSettings(labelSpecId: String, settings: AppSettings): LabelDraft = LabelDraft(

@@ -25,7 +25,8 @@ data class PreviewRequest(
     val printerModel: PrinterModel,
     val advancedMode: Boolean,
     val includeText: Boolean,
-    val clipToPrinthead: Boolean = false
+    val clipToPrinthead: Boolean = false,
+    val generation: Long = 0L
 )
 
 /** Combines the Compose [RenderedLabelPreview] with the raw [RenderedLabelResult] for printing. */
