@@ -13,7 +13,7 @@ import com.kk.labelprinter.protocol.LabelSpec
 
 private const val MAX_CORNER_RADIUS_FRACTION: Float = 0.2f
 
-/** Formats a [LabelSpec] using the localized Section 3.2 display convention (e.g. `50 × 30 mm (Prostokątna)`). */
+/** Formats a [LabelSpec] using the localized Section 3.2 display convention (e.g. `50 × 30 mm (Rectangular)`). */
 @Composable
 fun LabelSpec.localizedDisplayName(): String {
     val shapeName = when (shape) {

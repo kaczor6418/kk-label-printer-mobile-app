@@ -271,8 +271,8 @@ class B1ProPrintTask(
 ) : AbstractB1PrintTask(PrinterModel.NIIMBOT_B1_PRO, timing, computeDispatcher) {
 
     override suspend fun sendPrintStart(context: PrintExecutionContext, totalPages: Int) {
-        // WORKAROUND(B1 Pro firmware): Starsze wersje firmware B1 Pro nie wysyłają ACK na 9-bajtowy
-        // pakiet PrintStart v5; fallback do 7-bajtowego PrintStart zapewnia kompatybilność.
+        // WORKAROUND(B1 Pro firmware): Older B1 Pro firmware versions do not ACK the 9-byte
+        // PrintStart v5 packet; falling back to the 7-byte PrintStart keeps compatibility.
         try {
             context.sendAndAwaitAck(
                 packet = PrintProtocolCommands.printStartB1ProPacket(totalPages),
